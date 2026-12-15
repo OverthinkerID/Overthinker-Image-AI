@@ -5,6 +5,7 @@ import { AppError } from '../../middleware/errorHandler';
 import { LocalStorageService } from '../../services/storage.service';
 import { OpenAiCloudAdapter } from '../ai/cloud.adapter';
 import { ComfyUiService } from '../ai/comfyui.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const storage = new LocalStorageService(env.storageRoot);
 const comfy = new ComfyUiService();
@@ -41,7 +42,7 @@ export class SmartMockupService {
     if (!template) throw new AppError(404, 'TEMPLATE_NOT_FOUND', 'Mockup template not found.');
     const dna = project.brandDnas[0] || null;
     const concept = payload.conceptId ? project.concepts.find((c) => c.id === payload.conceptId) || project.concepts[0] : project.concepts[0] || null;
-    const placement = JSON.parse(template.placementJson || '{}') as { x?: number; y?: number; skewDeg?: number };
+    const placement = safeJsonParse<{ x?: number; y?: number; skewDeg?: number }>(template.placementJson, {});
     const scene: MockupSceneConfig = {
       logoAssetId: payload.sourceAssetId || project.brandAssets[0]?.id || null,
       logoX: placement.x || 600, logoY: placement.y || 380, logoScale: 1, logoRotation: 0,
@@ -65,8 +66,8 @@ export class SmartMockupService {
   async updateAndRenderMockup(projectId: string, mockupId: string, payload: { scene: Partial<MockupSceneConfig>; changeNote?: string }) {
     const existing = await prisma.mockupDocument.findFirst({ where: { id: mockupId, projectId }, include: { template: true, project: true } });
     if (!existing) throw new AppError(404, 'MOCKUP_NOT_FOUND', 'Mockup document not found.');
-    const caps = JSON.parse(existing.template?.capabilitiesJson || '{}') as Record<string, boolean>;
-    const currentScene = JSON.parse(existing.sceneConfigJson || '{}') as MockupSceneConfig;
+    const caps = safeJsonParse<Record<string, boolean>>(existing.template?.capabilitiesJson, {});
+    const currentScene = safeJsonParse<MockupSceneConfig>(existing.sceneConfigJson, {} as MockupSceneConfig);
     const nextScene: MockupSceneConfig = {
       ...currentScene,
       ...(payload.scene.logoAssetId !== undefined ? { logoAssetId: payload.scene.logoAssetId } : {}),

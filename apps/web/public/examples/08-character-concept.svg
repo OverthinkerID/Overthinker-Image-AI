@@ -1,0 +1,11 @@
+<svg width="400" height="280" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="280" rx="20" fill="#141812"/>
+  <rect x="18" y="16" width="150" height="22" rx="11" fill="#191D17" stroke="#D9824B" stroke-opacity="0.5"/>
+  <text x="93" y="31" text-anchor="middle" fill="#D9824B" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8">AI IMAGE · CONCEPT</text>
+  <circle cx="200" cy="112" r="42" fill="#F3E8D2"/>
+          <path d="M140 226 C140 176, 260 176, 260 226 Z" fill="#394F29"/>
+          <rect x="174" y="96" width="52" height="18" rx="9" fill="#141812"/>
+          <circle cx="188" cy="105" r="4" fill="#A7D487"/>
+          <circle cx="212" cy="105" r="4" fill="#A7D487"/>
+          <circle cx="268" cy="84" r="22" fill="#D9824B"/>
+</svg>

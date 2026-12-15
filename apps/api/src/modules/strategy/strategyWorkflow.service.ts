@@ -3,6 +3,7 @@ import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
 import { BrandStrategyService } from './brandStrategy.service';
 import { MarketResearchService } from './marketResearch.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export const STRATEGY_PIPELINE_STAGES = [
   { stepKey: 'read_brand_dna', name: '1. Read Brand DNA', isOptional: false, checkpoint: false },
@@ -56,7 +57,7 @@ export class StrategyWorkflowService {
     if (!wf) throw new AppError(404, 'WORKFLOW_NOT_FOUND', 'Strategy workflow not found.');
     if (wf.status === 'CANCELLED') throw new AppError(409, 'WORKFLOW_CANCELLED', 'Cancelled workflow cannot run.');
 
-    const cfg = JSON.parse(wf.configJson || '{}') as { workspaceId?: string; provider?: string };
+    const cfg = safeJsonParse<{ workspaceId?: string; provider?: string }>(wf.configJson, {});
     const workspaceId = cfg.workspaceId || 'ws_local_default';
 
     await prisma.automationWorkflow.update({ where: { id: wf.id }, data: { status: 'RUNNING', startedAt: wf.startedAt || new Date() } });

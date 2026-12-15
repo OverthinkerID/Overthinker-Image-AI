@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="sp-t sp-d">
+  <title id="sp-t">OIA – Overthinker Image AI — GitHub Social Preview</title>
+  <desc id="sp-d">Banner pratinjau sosial GitHub 1280x640 untuk OIA Overthinker Image AI.</desc>
+  <defs>
+    <radialGradient id="sp-bg" cx="50%" cy="18%" r="85%">
+      <stop offset="0%" stop-color="#2B3D1F"/>
+      <stop offset="52%" stop-color="#141812"/>
+      <stop offset="100%" stop-color="#0B0D09"/>
+    </radialGradient>
+    <linearGradient id="sp-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6F9A4F" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#394F29" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#A7D487" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="sp-lime" x1="230" y1="264" x2="286" y2="276" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7EEBA"/>
+      <stop offset="100%" stop-color="#8EC769"/>
+    </linearGradient>
+    <linearGradient id="sp-ivory" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E9EFE4"/>
+    </linearGradient>
+    <pattern id="sp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#A7D487" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#sp-bg)"/>
+  <rect width="1280" height="640" fill="url(#sp-grid)"/>
+
+  <!-- Emblem 512x512 scaled to 224x224 at x=120, y=208 -->
+  <g transform="translate(120, 208) scale(0.4375)">
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="#151A12" stroke="url(#sp-rim)" stroke-width="10"/>
+    <circle cx="256" cy="256" r="154" fill="none" stroke="url(#sp-ivory)" stroke-width="32"/>
+    <circle cx="256" cy="256" r="126" fill="none" stroke="#A7D487" stroke-opacity="0.26" stroke-width="2.5"/>
+    <path fill="none" stroke="url(#sp-ivory)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M178 214 L178 296 C178 312, 208 312, 218 288 L254 212 L292 296"/>
+    <rect x="230" y="264" width="56" height="12" rx="6" fill="url(#sp-lime)"/>
+    <path fill="none" stroke="url(#sp-ivory)" stroke-width="18" stroke-linecap="round" d="M292 212 L332 296"/>
+    <circle cx="212" cy="296" r="7.5" fill="#A7D487"/>
+  </g>
+
+  <!-- Typography -->
+  <g transform="translate(392, 232)">
+    <rect x="0" y="-44" width="236" height="30" rx="15" fill="#233019" stroke="#394F29" stroke-width="1.5"/>
+    <circle cx="18" cy="-29" r="4" fill="#A7D487"/>
+    <text x="32" y="-24" fill="#D7EEBA" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.06em">OVERTHINKER STUDIO · v1.0.0</text>
+
+    <text x="0" y="38" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-0.03em">OIA Studio</text>
+    <text x="2" y="80" fill="#A7D487" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="0.14em">OVERTHINKER IMAGE AI</text>
+    <text x="2" y="132" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400">Local-First &amp; Cloud-Ready AI Brand Identity, Design, Strategy, Marketing &amp; Motion Studio</text>
+
+    <g transform="translate(0, 174)">
+      <rect x="0" y="0" width="142" height="34" rx="8" fill="#1B2217" stroke="#394F29"/>
+      <text x="71" y="22" text-anchor="middle" fill="#D7EEBA" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">Phases 1–12</text>
+
+      <rect x="156" y="0" width="142" height="34" rx="8" fill="#1B2217" stroke="#394F29"/>
+      <text x="227" y="22" text-anchor="middle" fill="#D7EEBA" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">Pilars 1–10</text>
+
+      <rect x="312" y="0" width="184" height="34" rx="8" fill="#1B2217" stroke="#394F29"/>
+      <text x="404" y="22" text-anchor="middle" fill="#D7EEBA" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">Next.js + Express + Prisma</text>
+
+      <rect x="510" y="0" width="142" height="34" rx="8" fill="#1B2217" stroke="#394F29"/>
+      <text x="581" y="22" text-anchor="middle" fill="#D7EEBA" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="600">Local + SaaS</text>
+    </g>
+  </g>
+</svg>

@@ -2,6 +2,8 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './config/appConfig';
 import { errorHandler } from './middleware/errorHandler';
+import { requestContextMiddleware } from './middleware/requestContext';
+import { securityHeadersMiddleware } from './middleware/securityHeaders';
 import { assertProjectTenantAccess, attachAuthContext } from './middleware/tenantContext';
 import { adminRouter } from './modules/admin/admin.routes';
 import { aiRouter } from './modules/ai/ai.routes';
@@ -41,6 +43,8 @@ function guardProjectScope(req: Request, _res: Response, next: NextFunction) {
 
 export function createApp() {
   const app = express();
+  app.use(securityHeadersMiddleware);
+  app.use(requestContextMiddleware);
   app.use(cors({ origin: env.corsOrigin, credentials: true }));
   app.use(express.json({ limit: '5mb' }));
 

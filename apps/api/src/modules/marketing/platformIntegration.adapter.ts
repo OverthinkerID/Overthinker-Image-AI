@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { prisma } from '../../db/client';
+import { getSecuritySecret } from '../../utils/securitySecrets';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export type SupportedPlatform =
   | 'INSTAGRAM'
@@ -106,7 +108,7 @@ const PLATFORM_CAPABILITIES: Record<SupportedPlatform, PlatformCapabilities> = {
 };
 
 function getEncryptionKey(): Buffer {
-  const raw = process.env[['MARKETING', 'TOKEN', 'SECRET'].join('_')] || 'brandforge-local-marketing-key-v1';
+  const raw = getSecuritySecret('MARKETING_TOKEN_SECRET', 'brandforge-local-marketing-key-v1');
   return crypto.createHash('sha256').update(raw).digest();
 }
 
@@ -299,13 +301,13 @@ export async function listSafePlatformConnections(workspaceId: string, projectId
     orderBy: { createdAt: 'desc' }
   });
   // Never expose encryptedToken, tokenIv, tokenAuthTag, or oauthState
-  return rows.map((r: any) => ({
+  return rows.map((r) => ({
     id: r.id,
     platform: r.platform,
     displayName: r.displayName,
     status: r.status,
     hasStoredCredentials: Boolean(r.encryptedToken),
-    capabilities: JSON.parse(r.capabilitiesJson || '{}'),
+    capabilities: safeJsonParse<Record<string, unknown>>(r.capabilitiesJson, {}),
     permissions: r.permissions,
     lastSyncedAt: r.lastSyncedAt,
     revokedAt: r.revokedAt,

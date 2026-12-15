@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
+import { safeJsonParse } from '../../utils/safeJson';
 import { BrandDnaService } from '../brand-dna/brandDna.service';
 import { ConceptsService } from '../concepts/concepts.service';
 import { ColorSystemService } from '../design-engine/colorSystem.service';
@@ -84,7 +85,7 @@ export class WorkflowAutomationService {
     if (wf.status === 'CANCELLED') throw new AppError(409, 'WORKFLOW_CANCELLED', 'Cancelled workflows cannot be resumed.');
 
     await prisma.automationWorkflow.update({ where: { id: wf.id }, data: { status: 'RUNNING', startedAt: wf.startedAt || new Date() } });
-    const config = JSON.parse(wf.configJson || '{}') as { preferredConceptCategory?: string; provider?: string };
+    const config = safeJsonParse<{ preferredConceptCategory?: string; provider?: string }>(wf.configJson, {});
 
     for (const step of wf.steps) {
       const freshWf = await prisma.automationWorkflow.findUnique({ where: { id: wf.id } });

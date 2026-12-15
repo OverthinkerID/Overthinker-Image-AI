@@ -1,0 +1,9 @@
+<svg width="400" height="280" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="280" rx="20" fill="#191D17"/>
+  <rect x="18" y="16" width="150" height="22" rx="11" fill="#191D17" stroke="#E5C663" stroke-opacity="0.5"/>
+  <text x="93" y="31" text-anchor="middle" fill="#E5C663" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8">ILLUSTRATION · FLAT</text>
+  <circle cx="150" cy="134" r="64" fill="#E5C663"/>
+          <path d="M150 70 A64 64 0 0 1 214 134 L150 134 Z" fill="#D46A5E"/>
+          <rect x="190" y="94" width="110" height="110" rx="22" fill="#6F97B2" fill-opacity="0.9"/>
+          <circle cx="245" cy="149" r="24" fill="#F3E8D2"/>
+</svg>

@@ -1,4 +1,5 @@
 'use client';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -30,7 +31,7 @@ export function CreateProjectDialog({ open, onOpenChange, onCreated }: { open: b
         <div className="space-y-1.5"><Label htmlFor="create-name">Project Name *</Label><Input id="create-name" required value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5"><Label htmlFor="create-industry">Industry</Label><Input id="create-industry" value={industry} onChange={(e) => setIndustry(e.target.value)} /></div>
-          <div className="space-y-1.5"><Label htmlFor="create-status">Status</Label><select id="create-status" value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)} className="flex h-9 w-full rounded-md border border-input bg-background/60 px-3 py-1 text-sm"><option value="DRAFT">DRAFT</option><option value="ACTIVE">ACTIVE</option><option value="ARCHIVED">ARCHIVED</option></select></div>
+          <div className="space-y-1.5"><Label htmlFor="create-status">Status</Label><CustomSelect id="create-status" value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)} className="flex min-h-11 w-full rounded-md border border-input bg-background/60 px-3 py-1 text-sm"><option value="DRAFT">DRAFT</option><option value="ACTIVE">ACTIVE</option><option value="ARCHIVED">ARCHIVED</option></CustomSelect></div>
         </div>
         <div className="space-y-1.5"><Label htmlFor="create-description">Description</Label><Textarea id="create-description" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
         {error && <p className="text-sm text-destructive">{error}</p>}

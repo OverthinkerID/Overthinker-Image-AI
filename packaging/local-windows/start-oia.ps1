@@ -38,11 +38,11 @@ $StorageDir = Join-Path $RepoRoot "storage"
 New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
 New-Item -ItemType Directory -Force -Path $StorageDir | Out-Null
 
-# 4. Install dependencies if node_modules missing
+# 4. Install dependencies if node_modules missing (includes Prisma CLI for local migrations)
 if (-not (Test-Path (Join-Path $RepoRoot "node_modules"))) {
   Write-Host "[INFO] Installing dependencies..."
   Push-Location $RepoRoot
-  npm ci --omit=dev
+  npm ci
   Pop-Location
 }
 

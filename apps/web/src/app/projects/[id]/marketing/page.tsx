@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { API_BASE } from '@/lib/api';
 
 type TabKey =
   | 'overview'
@@ -35,7 +36,30 @@ type TabKey =
   | 'analytics'
   | 'recommendations';
 
-const TABS: Array<{ key: TabKey; label: string; icon: any }> = [
+interface MarketingOverviewData {
+  kpis?: {
+    strategiesCount?: number;
+    campaignsCount?: number;
+    contentsCount?: number;
+    scheduledCount?: number;
+    adCampaignsCount?: number;
+    landingPagesCount?: number;
+    connectedPlatformsCount?: number;
+    overallCtrPct?: number;
+  };
+  platformCapabilities?: Array<{ platform: string; supportsAutoPublish: boolean }>;
+  strategies?: Array<{ id: string; title: string; mode: string; isApproved: boolean }>;
+  contents?: Array<{ id: string; platform: string; title: string; caption: string; isApproved: boolean }>;
+  scheduleItems?: Array<{ id: string; platform: string; title: string; scheduledAt: string; timezone: string }>;
+  adCampaigns?: Array<{ id: string; platform: string; name: string; objective: string; dailyBudgetCents: number; currency: string; durationDays: number }>;
+  campaigns?: Array<{ id: string; name: string; stage: number; status: string }>;
+  landingPages?: Array<{ id: string; title: string; slug: string; isSanitized: boolean }>;
+  connections?: Array<{ id: string; platform: string; displayName: string; status: string }>;
+  publishingJobs?: Array<{ id: string; platform: string; status: string; platformConfirmed: boolean }>;
+  recommendations?: Array<{ id: string; priority: string; title: string; rationale: string }>;
+}
+
+const TABS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { key: 'overview', label: 'Overview', icon: FolderKanban },
   { key: 'strategist', label: 'AI Strategist', icon: Sparkles },
   { key: 'social', label: 'Social Studio', icon: Share2 },
@@ -53,18 +77,21 @@ const TABS: Array<{ key: TabKey; label: string; icon: any }> = [
 export default function MarketingStudioPage() {
   const params = useParams<{ id: string }>();
   const projectId = params?.id || '';
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
   const [tab, setTab] = useState<TabKey>('overview');
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<MarketingOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   async function loadOverview() {
     setLoading(true);
     try {
-      const res = await fetch(`${apiBase}/api/v1/projects/${projectId}/marketing/overview`, { credentials: 'include' });
+      const wsId = window.localStorage.getItem('bf_active_workspace');
+      const res = await fetch(`${API_BASE}/projects/${encodeURIComponent(projectId)}/marketing/overview`, {
+        credentials: 'include', headers: wsId ? { 'x-workspace-id': wsId } : {},
+      });
       if (res.ok) setData(await res.json());
+      else setStatusMsg(`Failed to load marketing overview (${res.status})`);
     } finally {
       setLoading(false);
     }
@@ -76,9 +103,10 @@ export default function MarketingStudioPage() {
 
   async function postAction(path: string, body: Record<string, unknown>, label: string) {
     setStatusMsg(`Running ${label}...`);
-    const res = await fetch(`${apiBase}/api/v1/projects/${projectId}/marketing${path}`, {
+    const wsId = window.localStorage.getItem('bf_active_workspace');
+    const res = await fetch(`${API_BASE}/projects/${encodeURIComponent(projectId)}/marketing${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) },
       credentials: 'include',
       body: JSON.stringify(body)
     });
@@ -127,7 +155,7 @@ export default function MarketingStudioPage() {
           <Card key={kpi.label}>
             <CardContent className="p-4">
               <div className="text-xs text-muted-foreground">{kpi.label}</div>
-              <div className="mt-1 text-2xl font-bold">{kpi.value}</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums">{kpi.value}</div>
             </CardContent>
           </Card>
         ))}
@@ -175,7 +203,7 @@ export default function MarketingStudioPage() {
           <Card>
             <CardHeader><CardTitle>Platform Integration Status</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
-              {(data?.platformCapabilities || []).map((cap: any) => (
+              {(data?.platformCapabilities || []).map((cap) => (
                 <div key={cap.platform} className="flex items-center justify-between border-b pb-1.5 last:border-0">
                   <span className="font-medium">{cap.platform}</span>
                   <span className="text-xs text-muted-foreground">
@@ -197,7 +225,7 @@ export default function MarketingStudioPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3">
-            {(data?.strategies || []).map((s: any) => (
+            {(data?.strategies || []).map((s) => (
               <div key={s.id} className="rounded-lg border p-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{s.title} ({s.mode})</span>
@@ -235,7 +263,7 @@ export default function MarketingStudioPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {(data?.contents || []).map((c: any) => (
+            {(data?.contents || []).map((c) => (
               <div key={c.id} className="rounded-lg border p-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">[{c.platform}] {c.title}</span>
@@ -257,10 +285,10 @@ export default function MarketingStudioPage() {
           <CardHeader><CardTitle>AI Content Calendar</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-sm">
             {(data?.scheduleItems || []).length === 0 && <p className="text-muted-foreground">No scheduled items yet.</p>}
-            {(data?.scheduleItems || []).map((item: any) => (
+            {(data?.scheduleItems || []).map((item) => (
               <div key={item.id} className="flex items-center justify-between rounded border p-2">
                 <span>[{item.platform}] {item.title}</span>
-                <span className="text-xs text-muted-foreground">{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</span>
+                <time dateTime={item.scheduledAt} className="font-mono text-xs tabular-nums text-muted-foreground">{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</time>
               </div>
             ))}
           </CardContent>
@@ -281,7 +309,7 @@ export default function MarketingStudioPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {(data?.adCampaigns || []).map((ad: any) => (
+            {(data?.adCampaigns || []).map((ad) => (
               <div key={ad.id} className="rounded border p-3">
                 <div className="font-semibold">[{ad.platform}] {ad.name} — {ad.objective}</div>
                 <div className="text-xs text-muted-foreground">Daily: {(ad.dailyBudgetCents / 100).toFixed(2)} {ad.currency} x {ad.durationDays} days</div>
@@ -300,7 +328,7 @@ export default function MarketingStudioPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {(data?.campaigns || []).map((camp: any) => (
+            {(data?.campaigns || []).map((camp) => (
               <div key={camp.id} className="rounded border p-3">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{camp.name} (Stage {camp.stage}/14 — {camp.status})</span>
@@ -328,7 +356,7 @@ export default function MarketingStudioPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {(data?.landingPages || []).map((lp: any) => (
+            {(data?.landingPages || []).map((lp) => (
               <div key={lp.id} className="rounded border p-3">
                 <div className="font-semibold">{lp.title} ({lp.isSanitized ? 'Sanitized' : 'Raw'})</div>
                 <div className="text-xs text-muted-foreground">Slug: {lp.slug}</div>
@@ -342,7 +370,7 @@ export default function MarketingStudioPage() {
         <Card>
           <CardHeader><CardTitle>{tab === 'publishing' ? 'Publishing Engine' : 'Platform Integration Manager'}</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {(data?.connections || []).map((c: any) => (
+            {(data?.connections || []).map((c) => (
               <div key={c.id} className="flex items-center justify-between rounded border p-3">
                 <span>[{c.platform}] {c.displayName} — {c.status}</span>
                 {c.status === 'CONNECTED' && (
@@ -352,7 +380,7 @@ export default function MarketingStudioPage() {
                 )}
               </div>
             ))}
-            {(data?.publishingJobs || []).map((j: any) => (
+            {(data?.publishingJobs || []).map((j) => (
               <div key={j.id} className="rounded border p-2 text-xs">
                 [{j.platform}] Status: {j.status} | Platform Confirmed: {String(j.platformConfirmed)}
               </div>
@@ -370,7 +398,7 @@ export default function MarketingStudioPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            {(data?.recommendations || []).map((rec: any) => (
+            {(data?.recommendations || []).map((rec) => (
               <div key={rec.id} className="rounded border p-3">
                 <div className="font-semibold">[{rec.priority}] {rec.title}</div>
                 <p className="text-xs text-muted-foreground">{rec.rationale}</p>

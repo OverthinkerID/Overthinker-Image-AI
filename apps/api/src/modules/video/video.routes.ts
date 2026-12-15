@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../../db/client';
 import { requirePermission } from '../../middleware/tenantContext';
 import { discoverVideoProviders } from './videoProvider.adapter';
+import { VideoToolsService } from './videoTools.service';
 import {
   BRAND_VIDEO_TEMPLATES,
   cancelOrRetryVideoJob,
@@ -16,6 +17,7 @@ import {
 } from './videoStudio.service';
 
 export const videoRouter = Router({ mergeParams: true });
+const videoTools = new VideoToolsService();
 
 const p = (req: Request, key: string) => String((req.params as Record<string, string | string[]>)[key] || '');
 const ws = (req: Request) => req.auth?.workspaceId || 'ws_local_default';
@@ -176,5 +178,87 @@ videoRouter.post(
   wrap(async (req: Request, res: Response) => {
     const report = await runVideoQualityControl(ws(req), p(req, 'id'), p(req, 'videoProjectId'));
     res.status(201).json(report);
+  })
+);
+
+// Batch 8 Tools: Motion Preset Library & SRT Subtitle Generator
+videoRouter.get(
+  '/motion-presets',
+  requirePermission('projects:view'),
+  (_req: Request, res: Response) => {
+    res.json({ data: videoTools.listMotionPresets() });
+  }
+);
+
+videoRouter.post(
+  '/subtitles/srt',
+  requirePermission('projects:edit'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        segments: z.array(
+          z.object({
+            startSec: z.number().nonnegative(),
+            endSec: z.number().nonnegative(),
+            text: z.string().min(1)
+          })
+        ).min(1)
+      })
+      .parse(req.body);
+    res.json({ data: videoTools.generateSrtFromSegments(body.segments) });
+  })
+);
+
+// Pilar 7: Subtitle Validator (SRT/VTT), Platform Safe-Zones, Cutdowns & Render Estimator
+videoRouter.post(
+  '/subtitles/validate',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        segments: z.array(
+          z.object({
+            startSec: z.number().nonnegative(),
+            endSec: z.number().nonnegative(),
+            text: z.string().min(1),
+          }),
+        ).min(1),
+        format: z.enum(['SRT', 'VTT']).optional(),
+        autoFixOverlaps: z.boolean().optional(),
+      })
+      .parse(req.body);
+    res.json({ data: videoTools.validateAndFormatSubtitles(body.segments, { format: body.format, autoFixOverlaps: body.autoFixOverlaps }) });
+  })
+);
+
+videoRouter.get(
+  '/safe-zones',
+  requirePermission('projects:view'),
+  (req: Request, res: Response) => {
+    res.json({ data: videoTools.getPlatformSafeZones(req.query.platform ? String(req.query.platform) : undefined) });
+  }
+);
+
+videoRouter.post(
+  '/projects/:videoProjectId/cutdowns',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    res.json({ data: await videoTools.generateDurationCutdowns(ws(req), p(req, 'id'), p(req, 'videoProjectId')) });
+  })
+);
+
+videoRouter.post(
+  '/render-estimate',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        durationSec: z.number().positive(),
+        resolution: z.enum(['480p', '720p', '1080p', '4k']).optional(),
+        fps: z.number().int().min(24).max(120).optional(),
+        format: z.enum(['MP4', 'WEBM']).optional(),
+      })
+      .parse(req.body);
+    res.json({ data: videoTools.estimateRenderOutput(body) });
   })
 );

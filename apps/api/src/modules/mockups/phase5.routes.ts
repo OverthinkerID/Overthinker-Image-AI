@@ -5,12 +5,14 @@ import { BrandPresentationsService } from '../presentations/presentations.servic
 import { MockupLibraryService } from './mockupLibrary.service';
 import { Phase5ExportService } from './phase5Export.service';
 import { SmartMockupService } from './smartMockup.service';
+import { BrandBookToolsService } from './brandBookTools.service';
 
 const mockupLibrary = new MockupLibraryService();
 const smartMockup = new SmartMockupService();
 const guidelinesService = new BrandGuidelinesService();
 const presentationsService = new BrandPresentationsService();
 const phase5Export = new Phase5ExportService();
+const brandBookTools = new BrandBookToolsService();
 const p = (req: Request, key: string) => String((req.params as Record<string, string | string[]>)[key] || '');
 
 export const phase5Router = Router({ mergeParams: true });
@@ -61,4 +63,33 @@ phase5Router.delete('/presentations/:presentationId/slides/:slideId', async (req
 });
 phase5Router.post('/presentations/:presentationId/export/pdf', async (req, res, next) => {
   try { const { buffer, filename } = await phase5Export.exportPresentationPdf(p(req, 'id'), p(req, 'presentationId')); res.setHeader('Content-Type', 'application/pdf'); res.setHeader('Content-Disposition', `attachment; filename="${filename}"`); res.send(buffer); } catch (e) { next(e); }
+});
+
+phase5Router.get('/guidelines/:guidelineId/export/html', async (req, res, next) => {
+  try {
+    const { filename, html } = await brandBookTools.exportGuidelinesHtml(p(req, 'id'), p(req, 'guidelineId'));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(html);
+  } catch (e) { next(e); }
+});
+
+phase5Router.get('/deliverables/qc', async (req, res, next) => {
+  try { res.json({ data: await brandBookTools.runBrandDeliverableQc(p(req, 'id')) }); } catch (e) { next(e); }
+});
+
+phase5Router.post('/packaging/dieline', async (req, res, next) => {
+  try { res.json({ data: await brandBookTools.generatePackagingDieline(p(req, 'id'), req.body || {}) }); } catch (e) { next(e); }
+});
+
+phase5Router.post('/mockups/3d-spec', async (req, res, next) => {
+  try { res.json({ data: await brandBookTools.get3dPackagingSpec(p(req, 'id'), req.body || {}) }); } catch (e) { next(e); }
+});
+
+phase5Router.get('/mockups/contact-sheet', async (req, res, next) => {
+  try {
+    const out = await brandBookTools.generateMockupContactSheet(p(req, 'id'));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(out.html);
+  } catch (e) { next(e); }
 });

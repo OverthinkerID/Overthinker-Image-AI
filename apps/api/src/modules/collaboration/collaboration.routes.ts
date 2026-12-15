@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { attachAuthContext } from '../../middleware/tenantContext';
+import { attachAuthContext, requireAuth } from '../../middleware/tenantContext';
 import { CollaborationService } from './collaboration.service';
 
 const collab = new CollaborationService();
@@ -24,9 +24,9 @@ collaborationRouter.post('/projects/:projectId/assets/:assetId/comments', async 
 });
 
 collaborationRouter.get('/notifications', async (req, res, next) => {
-  try { res.json({ data: await collab.listNotifications(req.auth!.userId) }); } catch (e) { next(e); }
+  try { res.json({ data: await collab.listNotifications(requireAuth(req).userId) }); } catch (e) { next(e); }
 });
 
 collaborationRouter.post('/notifications/:notificationId/read', async (req, res, next) => {
-  try { res.json({ data: await collab.markNotificationRead(req.auth!.userId, String(req.params.notificationId)) }); } catch (e) { next(e); }
+  try { res.json({ data: await collab.markNotificationRead(requireAuth(req).userId, String(req.params.notificationId)) }); } catch (e) { next(e); }
 });

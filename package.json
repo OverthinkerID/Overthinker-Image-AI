@@ -13,6 +13,7 @@
     "dev:web": "npm run dev --workspace=apps/web",
     "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
     "test": "npm run test --workspace=apps/api",
+    "qa:release": "npm run build && node --test apps/api/tests/pilar2_vector_brand_tools.test.mjs apps/api/tests/pilar3_image_editor_tools.test.mjs apps/api/tests/pilar4_brandbook_packaging.test.mjs apps/api/tests/pilar5_director_strategy_tools.test.mjs apps/api/tests/pilar6_marketing_growth_tools.test.mjs apps/api/tests/pilar7_video_motion_tools.test.mjs apps/api/tests/pilar8_architecture_infra.test.mjs apps/api/tests/pilar9_security_hardening.test.mjs apps/api/tests/pilar10_observability_ecosystem.test.mjs",
     "db:generate": "npm run db:generate --workspace=apps/api",
     "db:migrate": "npm run db:migrate --workspace=apps/api"
   },

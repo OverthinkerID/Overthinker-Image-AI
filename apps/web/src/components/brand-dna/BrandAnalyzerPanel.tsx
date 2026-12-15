@@ -1,4 +1,5 @@
 'use client';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import * as React from 'react';
 import { CheckCircle2, Palette, Save, Sparkles, Type, Wand2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -8,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, getLogoFileUrl, type BrandColor, type BrandDna, type LogoAsset } from '@/lib/api';
+import { safeJsonParse } from '@/lib/utils';
 
 function safeParseArray(jsonStr: string | undefined | null): string[] {
-  if (!jsonStr) return [];
-  try { const p = JSON.parse(jsonStr); return Array.isArray(p) ? p.map(String) : []; } catch { return []; }
+  const parsed = safeJsonParse<unknown>(jsonStr, []);
+  return Array.isArray(parsed) ? parsed.map(String) : [];
 }
 
 export function BrandAnalyzerPanel({ projectId, logos }: { projectId: string; logos: LogoAsset[] }) {
@@ -101,9 +103,9 @@ export function BrandAnalyzerPanel({ projectId, logos }: { projectId: string; lo
         <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div><CardTitle className="flex items-center gap-2"><Wand2 className="h-5 w-5 text-primary" />Brand DNA Engine & Logo Analyzer</CardTitle><CardDescription>Analyze primary original logo to extract colors, typography cues, and editable Brand DNA.</CardDescription></div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={provider} onChange={(e) => setProvider(e.target.value)} className="h-9 rounded-md border border-input bg-background/60 px-3 text-xs">
+            <CustomSelect aria-label="Brand DNA AI provider" value={provider} onChange={(e) => setProvider(e.target.value)} className="min-h-11 rounded-md border border-input bg-background/60 px-3 text-xs">
               <option value="heuristic">Local Heuristic Engine</option><option value="local-ollama">Local Ollama</option><option value="local-openai">Local OpenAI-Compatible</option><option value="cloud-openai">Cloud OpenAI</option><option value="cloud-gemini">Cloud Gemini</option>
-            </select>
+            </CustomSelect>
             <Button onClick={handleRunAnalysis} disabled={analyzing || logos.length === 0}><Sparkles className="h-4 w-4" />{analyzing ? 'Analyzing...' : 'Analyze & Build Brand DNA'}</Button>
           </div>
         </CardHeader>
@@ -129,8 +131,8 @@ export function BrandAnalyzerPanel({ projectId, logos }: { projectId: string; lo
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Palette className="h-4 w-4 text-primary" />Editable Brand Color Palette</CardTitle></CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{colors.map((c, idx) => (
               <div key={c.id} className="space-y-2 rounded-md border bg-background/50 p-3">
-                <div className="flex items-center justify-between"><span className="text-xs font-semibold">{c.role}</span><input type="color" value={c.hex} onChange={(e) => setColors((prev) => prev.map((it, i) => (i === idx ? { ...it, hex: e.target.value.toUpperCase() } : it)))} className="h-7 w-9 rounded border bg-transparent" /></div>
-                <Input value={c.hex} onChange={(e) => setColors((prev) => prev.map((it, i) => (i === idx ? { ...it, hex: e.target.value.toUpperCase() } : it)))} className="h-8 font-mono text-xs" />
+                <div className="flex items-center justify-between"><button type="button" onClick={() => { void navigator.clipboard?.writeText(c.hex); setMessage(`Copied ${c.hex} (${c.role})`); }} title="Click to copy HEX" className="text-xs font-semibold hover:underline">{c.role}</button><input aria-label={`Pick color for ${c.role}`} type="color" value={c.hex} onChange={(e) => setColors((prev) => prev.map((it, i) => (i === idx ? { ...it, hex: e.target.value.toUpperCase() } : it)))} className="h-7 w-9 rounded border bg-transparent" /></div>
+                <Input aria-label={`Hex value for ${c.role}`} value={c.hex} onChange={(e) => setColors((prev) => prev.map((it, i) => (i === idx ? { ...it, hex: e.target.value.toUpperCase() } : it)))} className="h-8 font-mono text-xs" />
               </div>
             ))}</CardContent>
           </Card>

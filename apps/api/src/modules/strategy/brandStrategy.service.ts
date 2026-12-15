@@ -4,6 +4,7 @@ import PDFDocument from 'pdfkit';
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
 import { StrategyAiAdapter } from './strategyAi.adapter';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const ai = new StrategyAiAdapter();
 
@@ -112,7 +113,9 @@ export class BrandStrategyService {
       await prisma.brandDna.update({
         where: { id: approved.brandDnaId },
         data: { visualDirection: approved.strategicDirection },
-      }).catch(() => undefined);
+      }).catch((err) => {
+        console.warn('[BrandStrategyService] BrandDna sync skipped:', err instanceof Error ? err.message : err);
+      });
     }
     return approved;
   }
@@ -265,7 +268,7 @@ export class BrandStrategyService {
   async exportReport(workspaceId: string, projectId: string, reportId: string, format: 'PDF' | 'DOCX' | 'JSON') {
     const report = await prisma.brandStrategyReport.findFirst({ where: { id: reportId, workspaceId, projectId } });
     if (!report) throw new AppError(404, 'REPORT_NOT_FOUND', 'Strategy report not found.');
-    const sections = JSON.parse(report.sectionsJson || '[]') as Array<{ title: string; content: string }>;
+    const sections = safeJsonParse<Array<{ title: string; content: string }>>(report.sectionsJson, []);
     const safeName = report.title.replace(/[^a-zA-Z0-9._-]/g, '_');
 
     if (format === 'JSON') {

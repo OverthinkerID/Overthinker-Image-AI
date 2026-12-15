@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { assertProjectTenantAccess } from '../../middleware/tenantContext';
 import { ConceptsService } from './concepts.service';
 
 const conceptsService = new ConceptsService();
@@ -29,8 +30,11 @@ export async function cancelProjectAiJob(req: Request, res: Response, next: Next
 }
 export async function serveConceptAsset(req: Request, res: Response, next: NextFunction) {
   try {
+    const permission = req.auth?.workspaceRole === 'CLIENT' ? 'portal:view' : 'projects:view';
+    await assertProjectTenantAccess(req, String(req.params.projectId), permission);
     const { buffer, mimeType } = await conceptsService.readConceptPreviewAsset(String(req.params.projectId), String(req.params.conceptId), String(req.params.filename));
-    res.setHeader('Content-Type', mimeType); res.setHeader('Content-Length', buffer.length); res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Content-Type', mimeType); res.setHeader('Content-Length', buffer.length); res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(buffer);
   } catch (err) { next(err); }
 }

@@ -54,8 +54,8 @@ export async function runPublishingPreflight(
     {
       key: 'PERMISSIONS_GRANTED',
       label: 'Required platform permissions granted',
-      passed: Boolean(account?.connection?.permissions?.some((perm: any) => perm.granted)),
-      message: account?.connection?.permissions?.some((perm: any) => perm.granted) ? 'Permissions granted' : 'Required OAuth scopes not granted'
+      passed: Boolean(account?.connection?.permissions?.some((perm) => perm.granted)),
+      message: account?.connection?.permissions?.some((perm) => perm.granted) ? 'Permissions granted' : 'Required OAuth scopes not granted'
     },
     {
       key: 'CAPTION_VALID',
@@ -226,8 +226,16 @@ export async function generateMarketingPerformanceReport(
     orderBy: { periodDate: 'asc' }
   });
 
-  const actualTotals = rows.reduce(
-    (acc: any, r: any) => ({
+  const actualTotals = rows.reduce<{
+    impressions: number;
+    reach: number;
+    clicks: number;
+    engagements: number;
+    conversions: number;
+    spendCents: number;
+    revenueCents: number;
+  }>(
+    (acc, r) => ({
       impressions: acc.impressions + r.impressions,
       reach: acc.reach + r.reach,
       clicks: acc.clicks + r.clicks,

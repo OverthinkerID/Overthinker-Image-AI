@@ -1,5 +1,6 @@
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export class ClientPortalService {
   async grantAccess(workspaceId: string, actorId: string, input: { clientId: string; projectId: string; userId: string; visibleAssetIds?: string[]; allowDownloads?: boolean; allowComments?: boolean; allowApprovals?: boolean }) {
@@ -10,12 +11,16 @@ export class ClientPortalService {
     ]);
     if (!client) throw new AppError(404, 'CLIENT_NOT_FOUND', 'Client not found in workspace.');
     if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', 'Project not found in workspace.');
+    if (member && member.role !== 'CLIENT') {
+      throw new AppError(409, 'PORTAL_USER_IS_STAFF', 'Portal access can only be granted to a CLIENT member.');
+    }
     if (!member) {
       await prisma.workspaceMember.create({ data: { workspaceId, userId: input.userId, role: 'CLIENT' } });
     }
     const access = await prisma.clientPortalAccess.upsert({
       where: { projectId_userId: { projectId: project.id, userId: input.userId } },
       update: {
+        clientId: client.id,
         visibleAssetIdsJson: JSON.stringify(input.visibleAssetIds || []),
         allowDownloads: input.allowDownloads ?? true,
         allowComments: input.allowComments ?? true,
@@ -62,7 +67,7 @@ export class ClientPortalService {
     });
     if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
 
-    const visibleIds = grant ? (JSON.parse(grant.visibleAssetIdsJson || '[]') as string[]) : [];
+    const visibleIds = grant ? safeJsonParse<string[]>(grant.visibleAssetIdsJson, []) : [];
     const [concepts, assets, mockups, guidelines, comments] = await Promise.all([
       prisma.brandConcept.findMany({
         where: { projectId },

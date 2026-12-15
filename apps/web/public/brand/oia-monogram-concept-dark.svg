@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" role="img" aria-labelledby="title desc">
+  <title id="title">OIA Monogram — Dark</title>
+  <desc id="desc">Geometric OIA lettermark with a clean olive wordmark for dark surfaces.</desc>
+  <g fill="none" stroke="#A7D487" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 17C29 17 17 29 17 56s12 39 32 39 32-12 32-39S69 17 49 17Z"/>
+    <path d="M103 17v78M93 17h20M93 95h20"/>
+    <path d="m131 95 28-78 28 78M141 67h36"/>
+  </g>
+  <path d="M211 29v54" stroke="#394F29" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="238" y="55" fill="#F4F7F1" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="27" font-weight="600" letter-spacing="-.6">Overthinker</text>
+  <text x="239" y="81" fill="#A7D487" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14" font-weight="500" letter-spacing="2.5">IMAGE AI</text>
+</svg>

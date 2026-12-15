@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-label="Deployment &amp; Editions Architecture">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#A7D487"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6F97B2"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="18" fill="#10120F" stroke="#394F29" stroke-width="1.5"/>
+  <text x="32" y="40" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Deployment &amp; Editions Architecture</text>
+  <text x="32" y="60" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Verified Local workstation vs. Docker Cloud Compose topology in v1.0.0</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#394F29" stroke-opacity="0.7"/>
+  <rect x="32" y="96" width="430" height="175" rx="12" fill="#191D17" stroke="#A7D487" stroke-width="1.5"/>
+  <rect x="32" y="96" width="430" height="4" rx="2" fill="#A7D487"/>
+  <text x="46" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Local Edition (Windows / macOS / Linux)</text>
+  <rect x="388" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#A7D487" stroke-width="1"/>
+  <text x="418" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">LOCAL</text>
+  <text x="46" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Launcher: npm run dev or packaging/local-windows/start-oia.ps1</text>
+  <text x="46" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Auth: Automatic usr_local_owner (APP_EDITION=LOCAL)</text>
+  <text x="46" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Database: SQLite (apps/api/prisma/dev.db)</text>
+  <text x="46" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Storage: Local filesystem (./storage) + _backups</text>
+  <text x="46" y="210" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">AI &amp; Media: Local Ollama, ComfyUI &amp; optional FFmpeg</text>
+  <rect x="498" y="96" width="430" height="175" rx="12" fill="#191D17" stroke="#6F97B2" stroke-width="1.5"/>
+  <rect x="498" y="96" width="430" height="4" rx="2" fill="#6F97B2"/>
+  <text x="512" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Cloud Edition (Docker Compose + Reverse Proxy)</text>
+  <rect x="854" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#6F97B2" stroke-width="1"/>
+  <text x="884" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">SAAS</text>
+  <text x="512" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Containers: oia-web (:3000) + oia-api (:4000)</text>
+  <text x="512" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Auth: Strict SaaS Sessions, TOTP 2FA &amp; RBAC (APP_EDITION=SAAS)</text>
+  <text x="512" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Database: SQLite on persistent Docker volume oia_db_data</text>
+  <text x="512" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Storage: Persistent volume oia_storage_data or S3-compatible</text>
+  <text x="512" y="210" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Security: TLS Proxy, CORS_ORIGIN, AES-256-GCM secrets</text>
+</svg>

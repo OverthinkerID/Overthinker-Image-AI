@@ -124,6 +124,14 @@ export async function attachAuthContext(req: Request, _res: Response, next: Next
   }
 }
 
+
+export function requireAuth(req: Request): AuthContext {
+  if (!req.auth) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Authentication context is missing.');
+  }
+  return req.auth;
+}
+
 export function requirePermission(permission: string) {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.auth) {

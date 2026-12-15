@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
+import { safeJsonParse } from '../../utils/safeJson';
 import { CreativeDirectorService } from './creativeDirector.service';
 
 export const CREATIVE_DIRECTIONS = [
@@ -232,7 +233,7 @@ export class BrandIntelligenceService {
   async exportIntelligenceReportPdf(workspaceId: string, projectId: string, reportId: string): Promise<{ buffer: Buffer; filename: string }> {
     const report = await prisma.brandIntelligenceReport.findFirst({ where: { id: reportId, workspaceId, projectId } });
     if (!report) throw new AppError(404, 'REPORT_NOT_FOUND', 'Brand Intelligence Report not found.');
-    const sections = JSON.parse(report.sectionsJson || '[]') as Array<{ title: string; content: string }>;
+    const sections = safeJsonParse<Array<{ title: string; content: string }>>(report.sectionsJson, []);
 
     const buffer = await new Promise<Buffer>((resolve, reject) => {
       const doc = new PDFDocument({ margin: 50, size: 'A4', info: { Title: report.title } });

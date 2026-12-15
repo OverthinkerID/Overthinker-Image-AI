@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="294" viewBox="0 0 960 294" role="img" aria-label="Database Architecture (Prisma + SQLite)">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#A7D487"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6F97B2"/>
+    </marker>
+  </defs>
+  <rect width="960" height="294" rx="18" fill="#10120F" stroke="#394F29" stroke-width="1.5"/>
+  <text x="32" y="40" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Database Architecture (Prisma + SQLite)</text>
+  <text x="32" y="60" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Relational schema in apps/api/prisma/schema.prisma with foreign-key cascades across Phases 1–12</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#394F29" stroke-opacity="0.7"/>
+  <rect x="32" y="96" width="210" height="170" rx="12" fill="#191D17" stroke="#6F97B2" stroke-width="1.5"/>
+  <rect x="32" y="96" width="210" height="4" rx="2" fill="#6F97B2"/>
+  <text x="46" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Tenancy &amp; Auth</text>
+  <rect x="168" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#6F97B2" stroke-width="1"/>
+  <text x="198" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">SAAS</text>
+  <text x="46" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">User, UserSession</text>
+  <text x="46" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Workspace, WorkspaceMember</text>
+  <text x="46" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">WorkspaceSettings</text>
+  <text x="46" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Client, ClientPortalAccess</text>
+  <rect x="266" y="96" width="215" height="170" rx="12" fill="#191D17" stroke="#A7D487" stroke-width="1.5"/>
+  <rect x="266" y="96" width="215" height="4" rx="2" fill="#A7D487"/>
+  <text x="280" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Brand Core (Phases 1–4)</text>
+  <rect x="407" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#A7D487" stroke-width="1"/>
+  <text x="437" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">CORE</text>
+  <text x="280" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Project, LogoAsset (SHA-256)</text>
+  <text x="280" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">BrandDna, BrandConcept</text>
+  <text x="280" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">DesignDocument, BrandAsset</text>
+  <text x="280" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">ColorSystem, Typography</text>
+  <rect x="505" y="96" width="210" height="170" rx="12" fill="#191D17" stroke="#D9824B" stroke-width="1.5"/>
+  <rect x="505" y="96" width="210" height="4" rx="2" fill="#D9824B"/>
+  <text x="519" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Studios (Phases 5–9)</text>
+  <rect x="641" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#D9824B" stroke-width="1"/>
+  <text x="671" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">EDIT</text>
+  <text x="519" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">MockupDocument, Guideline</text>
+  <text x="519" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">AutomationWorkflow, QC</text>
+  <text x="519" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">CreativeDirectorSession</text>
+  <text x="519" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">EditingProject, ImageMask</text>
+  <rect x="739" y="96" width="189" height="170" rx="12" fill="#191D17" stroke="#E5C663" stroke-width="1.5"/>
+  <rect x="739" y="96" width="189" height="4" rx="2" fill="#E5C663"/>
+  <text x="753" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Growth &amp; Video (10–12)</text>
+  <rect x="854" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#E5C663" stroke-width="1"/>
+  <text x="884" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">MEDIA</text>
+  <text x="753" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">MarketResearchProject</text>
+  <text x="753" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">BrandPositioning, Report</text>
+  <text x="753" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">MarketingCampaign, Ad</text>
+  <text x="753" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">VideoProject, Timeline</text>
+</svg>

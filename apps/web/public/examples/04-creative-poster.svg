@@ -1,0 +1,9 @@
+<svg width="400" height="280" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="280" rx="20" fill="#191D17"/>
+  <rect x="18" y="16" width="150" height="22" rx="11" fill="#191D17" stroke="#D46A5E" stroke-opacity="0.5"/>
+  <text x="93" y="31" text-anchor="middle" fill="#D46A5E" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8">POSTER DESIGN · LAYOUT</text>
+  <rect x="108" y="44" width="184" height="206" rx="12" fill="#F3E8D2"/>
+          <circle cx="200" cy="126" r="48" fill="#D46A5E"/>
+          <path d="M128 196 L186 138 L234 186 L272 152 L272 224 L128 224 Z" fill="#394F29"/>
+          <rect x="128" y="62" width="90" height="14" rx="4" fill="#141812"/>
+</svg>

@@ -1,10 +1,12 @@
 'use client';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Brain, CheckCircle2, FileText, GitCompare, History, Layers, Send, ShieldCheck, Sparkles, Wand2 } from 'lucide-react';
 import { API_BASE } from '@/lib/api';
+import { safeJsonParse } from '@/lib/utils';
 
 type TabKey = 'director' | 'logo' | 'critic' | 'consistency' | 'recommendations' | 'briefs' | 'comparison' | 'reports' | 'history';
 
@@ -23,6 +25,7 @@ export default function CreativeDirectorPage() {
   const [history, setHistory] = useState<Array<{ id: string; action: string; summary: string; createdAt: string }>>([]);
   const [chatInput, setChatInput] = useState('');
   const [direction, setDirection] = useState('Modern Minimalist');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const headers = () => {
     const ws = typeof window !== 'undefined' ? window.localStorage.getItem('bf_active_workspace') : null;
@@ -60,12 +63,28 @@ export default function CreativeDirectorPage() {
 
   useEffect(() => { void loadAll(); }, [projectId]);
 
+  const runAction = async (url: string, init: RequestInit) => {
+    setErrorMsg(null);
+    try {
+      const res = await fetch(url, { credentials: 'include', headers: headers(), ...init });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setErrorMsg(body?.error?.message || `Request failed (${res.status})`);
+        return false;
+      }
+      await loadAll();
+      return true;
+    } catch {
+      setErrorMsg('Cannot reach the OIA API.');
+      return false;
+    }
+  };
+
   const sendChat = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
-    await fetch(`${base}/chat`, { method: 'POST', credentials: 'include', headers: headers(), body: JSON.stringify({ message: chatInput }) });
-    setChatInput('');
-    loadAll();
+    const ok = await runAction(`${base}/chat`, { method: 'POST', body: JSON.stringify({ message: chatInput }) });
+    if (ok) setChatInput('');
   };
 
   const navTabs: Array<{ key: TabKey; label: string; icon: typeof Brain }> = [
@@ -85,34 +104,36 @@ export default function CreativeDirectorPage() {
   const pendingRecs = recommendations.filter((r) => r.status === 'PENDING').length;
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
         <div>
           <Link href={`/projects/${projectId}`} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Project
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">AI Creative Director & Brand Intelligence</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">AI Creative Director &amp; Brand Intelligence</h1>
           <p className="text-xs text-muted-foreground">Advisory brand critique, deterministic visual scoring, consistency auditing, and creative direction briefs.</p>
         </div>
       </div>
+
+      {errorMsg && <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive">{errorMsg}</div>}
 
       {/* Dashboard Widgets */}
       <section className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
           <div className="text-xs text-muted-foreground">Overall Assessment (Advisory)</div>
-          <div className="mt-1 text-2xl font-semibold">{latestAssessment?.overallScore ?? '—'}/100</div>
+          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{latestAssessment?.overallScore ?? '—'}/100</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <div className="text-xs text-muted-foreground">Brand Consistency</div>
-          <div className="mt-1 text-2xl font-semibold">{latestConsistency?.consistencyScore ?? '—'}/100</div>
+          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{latestConsistency?.consistencyScore ?? '—'}/100</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <div className="text-xs text-muted-foreground">Pending Recommendations</div>
-          <div className="mt-1 text-2xl font-semibold">{pendingRecs}</div>
+          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{pendingRecs}</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <div className="text-xs text-muted-foreground">Recent Evaluations</div>
-          <div className="mt-1 text-2xl font-semibold">{history.length}</div>
+          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{history.length}</div>
         </div>
       </section>
 
@@ -122,6 +143,7 @@ export default function CreativeDirectorPage() {
           const Icon = t.icon;
           return (
             <button
+              type="button"
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -138,7 +160,7 @@ export default function CreativeDirectorPage() {
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-4 rounded-xl border bg-card p-5 lg:col-span-2">
             <h2 className="font-semibold">Creative Director Consultation</h2>
-            <div className="max-h-96 space-y-3 overflow-y-auto rounded-lg border bg-background/50 p-4 text-sm">
+            <div className="max-min-h-116 space-y-3 overflow-y-auto rounded-lg border bg-background/50 p-4 text-sm">
               {messages.length === 0 ? <p className="text-xs text-muted-foreground">Ask the Creative Director to critique your brand, compare concepts, or suggest improvements.</p> : messages.map((m) => (
                 <div key={m.id} className={`rounded-lg p-3 ${m.role === 'USER' ? 'ml-8 bg-primary/10' : 'mr-8 border bg-card'}`}>
                   <div className="mb-1 text-[11px] font-semibold text-muted-foreground">{m.role} · {m.provider}</div>
@@ -147,7 +169,7 @@ export default function CreativeDirectorPage() {
               ))}
             </div>
             <form onSubmit={sendChat} className="flex gap-2">
-              <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="Ask for creative critique or direction..." className="flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
+              <input aria-label="Ask for creative critique or direction" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder="Ask for creative critique or direction..." className="flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
               <button type="submit" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Send className="h-4 w-4" /> Send</button>
             </form>
           </div>
@@ -165,7 +187,7 @@ export default function CreativeDirectorPage() {
         <div className="space-y-4 rounded-xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Logo Intelligence Evaluation</h2>
-            <button onClick={async () => { await fetch(`${base}/logo-intelligence`, { method: 'POST', credentials: 'include', headers: headers(), body: '{}' }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Run Logo Evaluation</button>
+            <button type="button" onClick={() => void runAction(`${base}/logo-intelligence`, { method: 'POST', body: '{}' })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Run Logo Evaluation</button>
           </div>
           {latestAssessment && (
             <div className="space-y-3">
@@ -173,7 +195,7 @@ export default function CreativeDirectorPage() {
               <div className="grid gap-3 md:grid-cols-3">
                 {latestAssessment.categories.map((c) => (
                   <div key={c.id} className="rounded-lg border p-3 text-xs">
-                    <div className="flex items-center justify-between font-semibold"><span>{c.label}</span><span>{c.score}/100</span></div>
+                    <div className="flex items-center justify-between font-semibold"><span>{c.label}</span><span className="font-mono tabular-nums">{c.score}/100</span></div>
                     <div className="mt-1 text-[11px] text-muted-foreground">{c.judgmentType}</div>
                     <p className="mt-1">{c.explanation}</p>
                   </div>
@@ -188,12 +210,12 @@ export default function CreativeDirectorPage() {
         <div className="space-y-4 rounded-xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Brand Consistency Intelligence</h2>
-            <button onClick={async () => { await fetch(`${base}/consistency`, { method: 'POST', credentials: 'include', headers: headers() }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Run Consistency Audit</button>
+            <button type="button" onClick={() => void runAction(`${base}/consistency`, { method: 'POST' })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Run Consistency Audit</button>
           </div>
           {latestConsistency && (
             <div className="space-y-2 text-xs">
-              {(JSON.parse(latestConsistency.issuesJson || '[]') as Array<{ severity: string; area: string; message: string; recommendation: string }>).map((iss, idx) => (
-                <div key={idx} className="rounded-lg border p-3"><strong>[{iss.severity}] {iss.area}</strong>: {iss.message} — <em>{iss.recommendation}</em></div>
+              {safeJsonParse<Array<{ severity: string; area: string; message: string; recommendation: string }>>(latestConsistency.issuesJson, []).map((iss) => (
+                <div key={`${iss.severity}-${iss.area}-${iss.message}`} className="rounded-lg border p-3"><strong>[{iss.severity}] {iss.area}</strong>: {iss.message} — <em>{iss.recommendation}</em></div>
               ))}
             </div>
           )}
@@ -205,10 +227,10 @@ export default function CreativeDirectorPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Intelligent Design Recommendations</h2>
             <div className="flex gap-2">
-              <select value={direction} onChange={(e) => setDirection(e.target.value)} className="rounded-md border bg-background px-2.5 py-1.5 text-xs">
+              <CustomSelect aria-label="Creative direction" value={direction} onChange={(e) => setDirection(e.target.value)} className="rounded-md border bg-background px-2.5 py-1.5 text-xs">
                 {['Modern Minimalist', 'Premium Luxury', 'Corporate Professional', 'Creative Futuristic', 'Elegant Classic', 'Bold Contemporary', 'Friendly and Approachable', 'Editorial', 'Organic and Natural'].map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <button onClick={async () => { await fetch(`${base}/recommendations/generate`, { method: 'POST', credentials: 'include', headers: headers(), body: JSON.stringify({ direction }) }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate</button>
+              </CustomSelect>
+              <button type="button" onClick={() => void runAction(`${base}/recommendations/generate`, { method: 'POST', body: JSON.stringify({ direction }) })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate</button>
             </div>
           </div>
           <div className="space-y-3">
@@ -217,9 +239,9 @@ export default function CreativeDirectorPage() {
                 <div className="flex items-center justify-between"><strong className="text-sm">{r.title}</strong><span className="rounded border px-2 py-0.5">{r.priority} · {r.status}</span></div>
                 <p className="mt-1 text-muted-foreground">{r.description}</p>
                 <div className="mt-2 flex gap-2">
-                  <button onClick={async () => { await fetch(`${base}/recommendations/${r.id}`, { method: 'PATCH', credentials: 'include', headers: headers(), body: JSON.stringify({ status: 'ACCEPTED' }) }); loadAll(); }} className="rounded border px-2 py-1 hover:bg-muted">Accept</button>
-                  <button onClick={async () => { await fetch(`${base}/recommendations/${r.id}`, { method: 'PATCH', credentials: 'include', headers: headers(), body: JSON.stringify({ status: 'REJECTED' }) }); loadAll(); }} className="rounded border px-2 py-1 hover:bg-muted">Reject</button>
-                  <button onClick={async () => { await fetch(`${base}/recommendations/${r.id}`, { method: 'PATCH', credentials: 'include', headers: headers(), body: JSON.stringify({ status: 'SAVED_FOR_LATER' }) }); loadAll(); }} className="rounded border px-2 py-1 hover:bg-muted">Save for Later</button>
+                  <button type="button" onClick={() => void runAction(`${base}/recommendations/${r.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'ACCEPTED' }) })} className="rounded border px-2 py-1 hover:bg-muted">Accept</button>
+                  <button type="button" onClick={() => void runAction(`${base}/recommendations/${r.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'REJECTED' }) })} className="rounded border px-2 py-1 hover:bg-muted">Reject</button>
+                  <button type="button" onClick={() => void runAction(`${base}/recommendations/${r.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'SAVED_FOR_LATER' }) })} className="rounded border px-2 py-1 hover:bg-muted">Save for Later</button>
                 </div>
               </div>
             ))}
@@ -231,7 +253,7 @@ export default function CreativeDirectorPage() {
         <div className="space-y-4 rounded-xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Creative Direction Briefs</h2>
-            <button onClick={async () => { await fetch(`${base}/briefs/generate`, { method: 'POST', credentials: 'include', headers: headers(), body: JSON.stringify({ direction }) }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate Brief</button>
+            <button type="button" onClick={() => void runAction(`${base}/briefs/generate`, { method: 'POST', body: JSON.stringify({ direction }) })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate Brief</button>
           </div>
           {briefs.map((b) => <div key={b.id} className="rounded-lg border p-4 text-xs"><strong>{b.title}</strong><pre className="mt-2 whitespace-pre-wrap text-muted-foreground">{b.briefJson}</pre></div>)}
         </div>
@@ -241,7 +263,7 @@ export default function CreativeDirectorPage() {
         <div className="space-y-4 rounded-xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Brand Comparison Engine</h2>
-            <button onClick={async () => { await fetch(`${base}/comparisons`, { method: 'POST', credentials: 'include', headers: headers(), body: JSON.stringify({ comparisonType: 'CONCEPTS' }) }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Compare Concepts</button>
+            <button type="button" onClick={() => void runAction(`${base}/comparisons`, { method: 'POST', body: JSON.stringify({ comparisonType: 'CONCEPTS' }) })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Compare Concepts</button>
           </div>
           {comparisons.map((c) => <div key={c.id} className="rounded-lg border p-4 text-xs"><strong>{c.comparisonType}</strong><p className="mt-1">{c.aiRecommendation}</p></div>)}
         </div>
@@ -251,7 +273,7 @@ export default function CreativeDirectorPage() {
         <div className="space-y-4 rounded-xl border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Brand Intelligence Reports (12 Sections)</h2>
-            <button onClick={async () => { await fetch(`${base}/reports/generate`, { method: 'POST', credentials: 'include', headers: headers() }); loadAll(); }} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate Report</button>
+            <button type="button" onClick={() => void runAction(`${base}/reports/generate`, { method: 'POST' })} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Generate Report</button>
           </div>
           {reports.map((r) => (
             <div key={r.id} className="flex items-center justify-between rounded-lg border p-4 text-xs">
@@ -270,11 +292,11 @@ export default function CreativeDirectorPage() {
           {history.length === 0 ? <p className="text-muted-foreground">No evaluations recorded yet.</p> : history.map((h) => (
             <div key={h.id} className="flex items-center justify-between border-b pb-2 last:border-0">
               <span><strong>{h.action}</strong> — {h.summary}</span>
-              <span className="text-muted-foreground">{new Date(h.createdAt).toLocaleString()}</span>
+              <time dateTime={h.createdAt} className="font-mono tabular-nums text-muted-foreground">{new Date(h.createdAt).toLocaleString()}</time>
             </div>
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

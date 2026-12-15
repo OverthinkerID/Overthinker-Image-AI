@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="308" viewBox="0 0 960 308" role="img" aria-label="Backend Architecture (apps/api)">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#A7D487"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6F97B2"/>
+    </marker>
+  </defs>
+  <rect width="960" height="308" rx="18" fill="#10120F" stroke="#394F29" stroke-width="1.5"/>
+  <text x="32" y="40" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Backend Architecture (apps/api)</text>
+  <text x="32" y="60" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Express 4 middleware pipeline, domain-driven modules, and local/cloud service adapters</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#394F29" stroke-opacity="0.7"/>
+  <rect x="32" y="96" width="220" height="184" rx="12" fill="#191D17" stroke="#A7D487" stroke-width="1.5"/>
+  <rect x="32" y="96" width="220" height="4" rx="2" fill="#A7D487"/>
+  <text x="46" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">HTTP &amp; Security Layer</text>
+  <rect x="178" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#A7D487" stroke-width="1"/>
+  <text x="208" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">MW</text>
+  <text x="46" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">CORS (env.corsOrigin)</text>
+  <text x="46" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">JSON Parser (5 MB limit)</text>
+  <text x="46" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">attachAuthContext</text>
+  <text x="46" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">guardProjectScope</text>
+  <text x="46" y="210" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">requirePermission(perm)</text>
+  <rect x="288" y="96" width="360" height="184" rx="12" fill="#191D17" stroke="#394F29" stroke-width="1.5"/>
+  <rect x="288" y="96" width="360" height="4" rx="2" fill="#394F29"/>
+  <text x="302" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Domain Modules (22 Routers)</text>
+  <rect x="574" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#394F29" stroke-width="1"/>
+  <text x="604" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">API</text>
+  <text x="302" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Auth, Workspaces, Clients, Portal, Billing</text>
+  <text x="302" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Projects, Logos, BrandDNA, Concepts</text>
+  <text x="302" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">DesignEngine, Mockups, Automation</text>
+  <text x="302" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">CreativeDirector, ImageEditor, Strategy</text>
+  <text x="302" y="210" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Marketing, Video, Diagnostics, Admin</text>
+  <rect x="684" y="96" width="244" height="184" rx="12" fill="#191D17" stroke="#6F97B2" stroke-width="1.5"/>
+  <rect x="684" y="96" width="244" height="4" rx="2" fill="#6F97B2"/>
+  <text x="698" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Adapters &amp; Persistence</text>
+  <rect x="854" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#6F97B2" stroke-width="1"/>
+  <text x="884" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">CORE</text>
+  <text x="698" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">PrismaClient -&gt; SQLite</text>
+  <text x="698" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">LocalStorageService / S3</text>
+  <text x="698" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">AiProviderManager</text>
+  <text x="698" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Sharp / PDFKit / Archiver</text>
+  <text x="698" y="210" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">FFmpeg &amp; Tesseract OCR</text>
+  <line x1="252" y1="188" x2="282" y2="188" stroke="#A7D487" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="648" y1="188" x2="678" y2="188" stroke="#A7D487" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

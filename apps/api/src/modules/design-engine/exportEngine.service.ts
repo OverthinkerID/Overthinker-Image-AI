@@ -6,12 +6,13 @@ import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
 import { AppError } from '../../middleware/errorHandler';
 import { LocalStorageService } from '../../services/storage.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const storage = new LocalStorageService(env.storageRoot);
 function escXml(s: string): string { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 export function fabricJsonToSvg(canvasJson: string, width: number, height: number, transparent = false): string {
-  const parsed = JSON.parse(canvasJson) as { background?: string; objects?: Array<Record<string, unknown>> };
+  const parsed = safeJsonParse<{ background?: string; objects?: Array<Record<string, unknown>> }>(canvasJson, {});
   const elements: string[] = [];
   if (!transparent) elements.push(`<rect width="${width}" height="${height}" fill="${escXml(String(parsed.background || '#FFFFFF'))}"/>`);
   for (const obj of parsed.objects || []) {
@@ -49,7 +50,7 @@ export class ExportEngineService {
       const doc = new PDFDocument({ size: [width, height], margin: 0, info: { Title: title } });
       const chunks: Buffer[] = [];
       doc.on('data', (c: Buffer) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject);
-      const parsed = JSON.parse(canvasJson) as { background?: string; objects?: Array<Record<string, unknown>> };
+      const parsed = safeJsonParse<{ background?: string; objects?: Array<Record<string, unknown>> }>(canvasJson, {});
       if (parsed.background) doc.rect(0, 0, width, height).fill(String(parsed.background));
       for (const obj of parsed.objects || []) {
         const type = String(obj.type || '').toLowerCase(), left = Number(obj.left || 0), top = Number(obj.top || 0), fill = String(obj.fill || '#0F172A');
@@ -71,7 +72,10 @@ export class ExportEngineService {
     const done = new Promise<Buffer>((resolve, reject) => { stream.on('end', () => resolve(Buffer.concat(chunks))); archive.on('error', reject); });
     archive.pipe(stream);
     for (const asset of assets) {
-      const buf = await storage.readRelativeFile(asset.storagePath).catch(() => null);
+      const buf = await storage.readRelativeFile(asset.storagePath).catch((err) => {
+        console.warn('[ExportEngineService] Failed to read asset for ZIP:', asset.storagePath, err instanceof Error ? err.message : err);
+        return null;
+      });
       if (buf) archive.append(buf, { name: `${asset.category.toLowerCase()}/${asset.name.replace(/[^a-zA-Z0-9._-]/g, '_')}.${asset.assetType.toLowerCase()}` });
     }
     for (const d of docs) {

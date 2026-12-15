@@ -6,14 +6,15 @@ import { LocalStorageService } from '../../services/storage.service';
 import { OpenAiCloudAdapter } from '../ai/cloud.adapter';
 import { ComfyUiService } from '../ai/comfyui.service';
 import { buildCategoryPrompt, CONCEPT_CATEGORIES, type BrandDnaPromptContext, type ConceptCategoryKey } from './prompt.engine';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const storage = new LocalStorageService(env.storageRoot);
 const comfy = new ComfyUiService();
 const openAi = new OpenAiCloudAdapter();
 
 function safeJsonArray(val: string | null | undefined): string[] {
-  if (!val) return [];
-  try { const p = JSON.parse(val); return Array.isArray(p) ? p.map(String) : []; } catch { return []; }
+  const parsed = safeJsonParse<unknown>(val, []);
+  return Array.isArray(parsed) ? parsed.map(String) : [];
 }
 
 function buildCategoryStyleTokens(categoryKey: ConceptCategoryKey, dnaColors: Array<{ role: string; hex: string }>, headingFont: string, bodyFont: string) {
@@ -205,7 +206,17 @@ export class ConceptsService {
     return prisma.aiJob.update({ where: { id: jobId }, data: { status: 'CANCELLED', completedAt: new Date() } });
   }
   async readConceptPreviewAsset(projectId: string, conceptId: string, filename: string) {
-    const buffer = await storage.readConceptAsset(`projects/${projectId}/concepts/${conceptId}/${filename}`);
+    if (!/^[a-zA-Z0-9._-]{1,200}$/.test(filename) || filename === '.' || filename === '..') {
+      throw new AppError(404, 'CONCEPT_ASSET_NOT_FOUND', 'Concept asset not found.');
+    }
+    const concept = await prisma.brandConcept.findFirst({ where: { id: conceptId, projectId } });
+    if (!concept) throw new AppError(404, 'CONCEPT_ASSET_NOT_FOUND', 'Concept asset not found.');
+    const expectedPath = `projects/${projectId}/concepts/${conceptId}/${filename}`;
+    const previews = safeJsonParse<Array<{ storagePath?: string }>>(concept.mockupPreviewsJson, []);
+    if (!previews.some((preview) => preview.storagePath === expectedPath)) {
+      throw new AppError(404, 'CONCEPT_ASSET_NOT_FOUND', 'Concept asset not found.');
+    }
+    const buffer = await storage.readConceptAsset(expectedPath);
     const mimeType = filename.endsWith('.svg') ? 'image/svg+xml' : filename.endsWith('.webp') ? 'image/webp' : 'image/png';
     return { buffer, mimeType };
   }

@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import { env } from '../../config/appConfig';
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
+import { safeJsonParse } from '../../utils/safeJson';
 import { LocalStorageService } from '../../services/storage.service';
 import { analyzeLogoBuffer } from '../analyzer/logo.analyzer';
 import { computeWcagContrast } from '../design-engine/colorSystem.service';
@@ -256,7 +257,7 @@ export class CreativeDirectorService {
       const doc = await prisma.designDocument.findFirst({ where: { id: payload.targetId, projectId } });
       if (!doc) throw new AppError(404, 'DESIGN_NOT_FOUND', 'Design document not found.');
       dimensions = { width: doc.width, height: doc.height };
-      const parsed = JSON.parse(doc.canvasJson || '{}') as { background?: string; objects?: Array<Record<string, unknown>> };
+      const parsed = safeJsonParse<{ background?: string; objects?: Array<Record<string, unknown>> }>(doc.canvasJson, {});
       const objs = parsed.objects || [];
       objectCount = objs.length;
       if (objs.length === 0) {

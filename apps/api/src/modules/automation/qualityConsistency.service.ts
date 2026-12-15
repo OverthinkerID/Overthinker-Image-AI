@@ -89,7 +89,10 @@ export class QualityConsistencyService {
     // 4. SVG validity check
     let badSvgs = 0;
     for (const a of assets.filter((x) => x.assetType === 'SVG')) {
-      const buf = await storage.readRelativeFile(a.storagePath).catch(() => null);
+      const buf = await storage.readRelativeFile(a.storagePath).catch((err) => {
+        console.warn('[QualityConsistencyService] Failed to read SVG asset:', a.storagePath, err instanceof Error ? err.message : err);
+        return null;
+      });
       if (!buf || !buf.toString('utf8').includes('<svg')) badSvgs++;
     }
     checks.push({ check: 'svg_rendering', status: badSvgs === 0 ? 'PASS' : 'FAIL', detail: `${badSvgs} malformed SVG file(s).` });

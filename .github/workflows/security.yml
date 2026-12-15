@@ -29,4 +29,4 @@ jobs:
           fi
 
       - name: Dependency vulnerability audit
-        run: npm audit --omit=dev --audit-level=high || true
+        run: npm audit --omit=dev --audit-level=high

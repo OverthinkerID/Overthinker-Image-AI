@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
-import { Header } from '@/components/layout/Header';
+import { AppShell } from '@/components/layout/AppShell';
+import { ToastProvider } from '@/components/ui/ToastContext';
+import { StudioPreferencesProvider } from '@/components/ui/StudioPreferencesContext';
+import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'OIA – Overthinker Image AI — Brand Identity Studio',
-  description: 'Local-first AI Brand Identity & Overthinker Studio',
+  title: 'OIA – Overthinker Image AI — Overthinker Studio',
+  description: 'Local-first & Cloud-ready AI Brand Identity, Design, Strategy, Marketing & Motion Studio',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -12,10 +15,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="dark">
       <body
         className="min-h-screen bg-background text-foreground"
-        style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
+        style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" }}
       >
-        <Header />
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        >
+          Skip to main content
+        </a>
+        <StudioPreferencesProvider>
+          <ToastProvider>
+            <AppShell>{children}</AppShell>
+            <KeyboardShortcutsModal />
+          </ToastProvider>
+        </StudioPreferencesProvider>
       </body>
     </html>
   );

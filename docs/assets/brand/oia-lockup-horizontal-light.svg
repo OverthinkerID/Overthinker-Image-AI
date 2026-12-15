@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-labelledby="hl-t hl-d">
+  <title id="hl-t">OIA Overthinker Image AI — Horizontal Light</title>
+  <desc id="hl-d">Logo kombinasi horizontal OIA dengan emblem Ribbon Ligature O(I.A) untuk latar terang.</desc>
+  <g id="logo-icon" transform="scale(0.125)">
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="#F4F7F1" stroke="#394F29" stroke-width="14"/>
+    <circle cx="256" cy="256" r="154" fill="none" stroke="#10120F" stroke-width="32"/>
+    <circle cx="256" cy="256" r="120" fill="none" stroke="#394F29" stroke-opacity="0.28" stroke-width="2.5"/>
+    <path fill="none" stroke="#10120F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M178 214 L178 296 C178 312, 208 312, 218 288 L254 212 L292 296"/>
+    <rect x="230" y="264" width="56" height="12" rx="6" fill="#394F29"/>
+    <path fill="none" stroke="#10120F" stroke-width="18" stroke-linecap="round" d="M292 212 L332 296"/>
+    <circle cx="212" cy="296" r="7.5" fill="#394F29"/>
+  </g>
+  <g id="logo-wordmark">
+    <text x="76" y="34" fill="#10120F" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.02em">OIA</text>
+    <text x="124" y="34" fill="#394F29" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.02em">Studio</text>
+    <text x="76" y="50" fill="#525B4A" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.10em">OVERTHINKER IMAGE AI</text>
+  </g>
+</svg>

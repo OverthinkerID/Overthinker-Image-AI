@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { attachAuthContext, requirePlatformAdmin } from '../../middleware/tenantContext';
+import { attachAuthContext, requirePlatformAdmin, requireAuth } from '../../middleware/tenantContext';
 import { BillingService } from '../billing/billing.service';
 import { AdminService } from './admin.service';
 
@@ -22,7 +22,7 @@ adminRouter.get('/workspaces', async (_req, res, next) => {
 });
 
 adminRouter.get('/audit-logs', async (req, res, next) => {
-  try { res.json({ data: await adminService.listAuditLogs(req.auth!.userId) }); } catch (e) { next(e); }
+  try { res.json({ data: await adminService.listAuditLogs(requireAuth(req).userId) }); } catch (e) { next(e); }
 });
 
 adminRouter.post('/plans', async (req, res, next) => {
