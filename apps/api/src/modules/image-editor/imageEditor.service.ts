@@ -7,6 +7,7 @@ import { LocalStorageService } from '../../services/storage.service';
 import { UsageService } from '../usage/usage.service';
 import { ImageEditorProviderAdapter } from './imageEditorProvider.adapter';
 import { ImageProcessingService, type ImageAdjustments, type MaskGeometry, type ProtectedBox } from './imageProcessing.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const storage = new LocalStorageService(env.storageRoot);
 const proc = new ImageProcessingService();
@@ -42,7 +43,7 @@ export class ImageEditorService {
 
   private async getProtectedBoxes(editingProjectId: string): Promise<ProtectedBox[]> {
     const regions = await prisma.protectedRegion.findMany({ where: { editingProjectId, isLocked: true } });
-    return regions.map((r) => JSON.parse(r.boundsJson || '{}') as ProtectedBox).filter((b) => b.width > 0 && b.height > 0);
+    return regions.map((r) => safeJsonParse<ProtectedBox>(r.boundsJson, { x: 0, y: 0, width: 0, height: 0 })).filter((b) => b.width > 0 && b.height > 0);
   }
 
   async createFromUpload(
@@ -499,7 +500,7 @@ export class ImageEditorService {
         chunk.map(async (epId) => {
           let lastVer = 1;
           for (const step of wf.steps) {
-            const p = JSON.parse(step.paramsJson || '{}') as Record<string, unknown>;
+            const p = safeJsonParse<Record<string, unknown>>(step.paramsJson, {});
             if (step.operation === 'BG_REMOVE' || step.operation === 'BG_REPLACE') {
               const v = await this.runBackgroundEdit(workspaceId, projectId, epId, { mode: step.operation, preset: String(p.preset || 'STUDIO') });
               lastVer = v.version;

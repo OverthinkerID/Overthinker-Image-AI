@@ -3,6 +3,7 @@ import path from 'path';
 import archiver from 'archiver';
 import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
+import { safeJsonParse } from '../../utils/safeJson';
 
 async function getBrandContext(projectId: string) {
   const project = await prisma.project.findUnique({ where: { id: projectId } });
@@ -474,7 +475,7 @@ export async function advanceCampaignStage(
   const campaign = await prisma.marketingCampaign.findFirst({ where: { id: campaignId, workspaceId, projectId } });
   if (!campaign) throw new Error('Campaign not found');
   const targetStage = Math.min(14, Math.max(1, nextStage ?? campaign.stage + 1));
-  const state = JSON.parse(campaign.workflowStateJson || '{}') as { completedStages?: number[] };
+  const state = safeJsonParse<{ completedStages?: number[] }>(campaign.workflowStateJson, {});
   const completed = Array.from(new Set([...(state.completedStages || []), targetStage])).sort((a, b) => a - b);
 
   return prisma.marketingCampaign.update({

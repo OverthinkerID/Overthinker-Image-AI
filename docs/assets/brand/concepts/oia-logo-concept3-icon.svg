@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="c3ic-title c3ic-desc">
+  <title id="c3ic-title">OIA Concept 3 — Editorial Grid Icon</title>
+  <desc id="c3ic-desc">Grid studio modular 2x2 dengan kuadran prismatik sebagai simbol kreasi AI.</desc>
+  <g id="logo-icon">
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="#10120F" stroke="#394F29" stroke-width="2" />
+    <rect x="14" y="14" width="16" height="16" rx="4" fill="#394F29" />
+    <rect x="34" y="14" width="16" height="16" rx="4" fill="#A7D487" />
+    <rect x="14" y="34" width="16" height="16" rx="4" fill="#F4F7F1" />
+    <path d="M34 34 L50 34 L50 50 Z" fill="#D9824B" />
+  </g>
+</svg>

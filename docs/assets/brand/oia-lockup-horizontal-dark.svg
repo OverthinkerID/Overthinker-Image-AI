@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-labelledby="hd-t hd-d">
+  <title id="hd-t">OIA Overthinker Image AI — Horizontal Dark</title>
+  <desc id="hd-d">Logo kombinasi horizontal OIA dengan emblem Ribbon Ligature O(I.A) untuk latar gelap.</desc>
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="22%" r="75%">
+      <stop offset="0%" stop-color="#2B3D1F"/>
+      <stop offset="55%" stop-color="#151A12"/>
+      <stop offset="100%" stop-color="#0C0E0A"/>
+    </radialGradient>
+    <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6F9A4F" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#394F29" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#A7D487" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="lime-grad" x1="230" y1="264" x2="286" y2="276" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7EEBA"/>
+      <stop offset="100%" stop-color="#8EC769"/>
+    </linearGradient>
+    <linearGradient id="ivory-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE4D5"/>
+    </linearGradient>
+  </defs>
+  <g id="logo-icon" transform="scale(0.125)">
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg-glow)" stroke="url(#rim-grad)" stroke-width="10"/>
+    <circle cx="256" cy="256" r="154" fill="none" stroke="url(#ivory-grad)" stroke-width="32"/>
+    <path d="M 359 153 A 146 146 0 0 1 402 256" fill="none" stroke="url(#lime-grad)" stroke-width="32" stroke-linecap="round" opacity="0.22"/>
+    <circle cx="256" cy="256" r="120" fill="none" stroke="#A7D487" stroke-opacity="0.24" stroke-width="2.5"/>
+    <path fill="none" stroke="url(#ivory-grad)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M178 214 L178 296 C178 312, 208 312, 218 288 L254 212 L292 296"/>
+    <rect x="230" y="264" width="56" height="12" rx="6" fill="url(#lime-grad)"/>
+    <path fill="none" stroke="url(#ivory-grad)" stroke-width="18" stroke-linecap="round" d="M292 212 L332 296"/>
+    <circle cx="212" cy="296" r="7.5" fill="url(#lime-grad)"/>
+  </g>
+  <g id="logo-wordmark">
+    <text x="76" y="34" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.02em">OIA</text>
+    <text x="124" y="34" fill="#A7D487" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.02em">Studio</text>
+    <text x="76" y="50" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.10em">OVERTHINKER IMAGE AI</text>
+  </g>
+</svg>

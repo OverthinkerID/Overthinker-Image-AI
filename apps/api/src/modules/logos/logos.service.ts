@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
 import { AppError } from '../../middleware/errorHandler';
+import type { WorkspaceRole } from '../../middleware/tenantContext';
 import { LocalStorageService } from '../../services/storage.service';
 
 const storage = new LocalStorageService(env.storageRoot);
@@ -87,10 +88,18 @@ export class LogosService {
     });
   }
 
-  async getLogoFile(logoId: string) {
-    const logo = await prisma.logoAsset.findUnique({ where: { id: logoId } });
+  async getLogoFile(logoId: string, workspaceId: string, userId: string, role: WorkspaceRole) {
+    const logo = await prisma.logoAsset.findFirst({
+      where: { id: logoId, project: { workspaceId } },
+    });
     if (!logo) {
       throw new AppError(404, 'LOGO_NOT_FOUND', `Logo "${logoId}" not found.`);
+    }
+    if (role === 'CLIENT') {
+      const access = await prisma.clientPortalAccess.findFirst({
+        where: { projectId: logo.projectId, workspaceId, userId, isActive: true },
+      });
+      if (!access || !access.allowDownloads) throw new AppError(404, 'LOGO_NOT_FOUND', `Logo "${logoId}" not found.`);
     }
     const buffer = await storage.readLogo(logo.storagePath);
     return { logo, buffer };

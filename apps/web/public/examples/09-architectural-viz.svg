@@ -1,0 +1,10 @@
+<svg width="400" height="280" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="280" rx="20" fill="#10120F"/>
+  <rect x="18" y="16" width="150" height="22" rx="11" fill="#191D17" stroke="#6F97B2" stroke-opacity="0.5"/>
+  <text x="93" y="31" text-anchor="middle" fill="#6F97B2" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8">AI IMAGE · ARCHITECTURE</text>
+  <rect x="74" y="138" width="252" height="86" rx="8" fill="#191D17" stroke="#6F97B2" stroke-width="2"/>
+          <polygon points="62,138 200,66 338,138" fill="#394F29"/>
+          <rect x="112" y="156" width="58" height="68" fill="#F3E8D2"/>
+          <rect x="190" y="156" width="96" height="44" rx="6" fill="#6F97B2"/>
+          <circle cx="304" cy="76" r="20" fill="#E5C663"/>
+</svg>

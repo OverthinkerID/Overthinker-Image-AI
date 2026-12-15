@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/assets/oia-logo.svg" alt="OIA – Overthinker Image AI" width="440" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/oia-lockup-horizontal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand/oia-lockup-horizontal-light.svg" />
+    <img src="docs/assets/brand/oia-lockup-horizontal-dark.svg" alt="OIA – Overthinker Image AI" width="380" />
+  </picture>
 </p>
 
 <p align="center"><strong>📋 Changelog</strong> — Release history for OIA – Overthinker Image AI</p>
@@ -8,7 +12,26 @@
 
 # Changelog — OIA – Overthinker Image AI
 
+This project follows Keep a Changelog conventions and Semantic Versioning.
+
 All notable changes to **OIA – Overthinker Image AI** are documented in this file.
+
+## [Unreleased]
+### Added
+- **10-Pillar Studio & Infrastructure Hardening (Pilars 1–10)**:
+  - **Pilar 1 (UI/UX & Overthinker Olive Design System)**: Semantic CSS tokens (`globals.css`, `tailwind.config.ts`), `StudioPreferencesContext`, `ToastContext` with Undo, `Breadcrumbs`, `SkeletonCard`, `EmptyState`, `QcBadge` + `ExecutionScopeBadge`, `KeyboardShortcutsModal` (`⌘K`), `ColorContrastPicker`, `BeforeAfterSlider`, `TwoStepDeleteModal`, `CloudConsentBanner`, and upgraded `AppShell` / `TopNavigation` / `settings`.
+  - **Pilar 2 (Brand Identity & Vector Engine)**: `logoVaultTools.service.ts` (SVG inspection/sanitization, monochrome conversion, pattern tile generator) and `brandKitTools.service.ts` (color tokens, color-blindness simulator, brand identity health audit).
+  - **Pilar 3 (Non-Destructive Image Editor)**: `imageEditorPresets.service.ts` (histogram/DPI inspection, operation graph runner, die-cut sticker generator, export size estimator) wired into `/projects/[id]/image-editor`.
+  - **Pilar 4 (Mockup 3D, Packaging & Interactive Brand Book)**: `brandBookTools.service.ts` (HTML guidelines export, packaging dieline, 3D packaging spec, mockup contact sheet).
+  - **Pilar 5 (AI Creative Director & Strategy)**: `directorTools.service.ts` (multi-perspective review panel, pitch script generator) and `strategyTools.service.ts` (6-dimension executive summary & gap audit, Markdown/CSV strategy matrix export).
+  - **Pilar 6 (Marketing & Growth Studio)**: `marketingTools.service.ts` (ad copy compliance audit, break-even ROAS calculator, CSV/RFC 5545 `.ics` calendar export, KOL/carousel briefs).
+  - **Pilar 7 (Video & Motion Studio)**: `videoTools.service.ts` (SRT/VTT subtitle validation & auto-fix, platform safe zones, 6s/15s/30s cutdown planner, render size estimator).
+  - **Pilar 8 (Monorepo Architecture & Probes)**: `requestContext.ts` (`X-Request-Id`, structured JSON logs with field redaction), `ttlCache.ts`, `pagination.ts`, `/api/v1/health/live` & `/ready` probes, and `SIGINT`/`SIGTERM` graceful shutdown.
+  - **Pilar 9 (Security & Multi-Tenant Hardening)**: `securityHeaders.ts` (CSP, HSTS, `nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`), `securityGuards.ts` (magic-byte image verification, SSRF webhook guard, anti-prototype-pollution), and `maskSecret`.
+  - **Pilar 10 (Observability, CI/CD & Ecosystem Sync)**: `metrics.ts` + `GET /api/v1/health/metrics` (Prometheus), `ecosystemSync.service.ts` + `GET /api/v1/projects/:id/ecosystem-sync` (`OVERTHINKER_REELS`, `AI_THUMBNAIL_STUDIO`, `OVERTHINKER_VOICE_ENGINE`, `OVERNOTCH`), `.github/workflows/ci.yml`, and `npm run qa:release`.
+- **Brand Assets & GitHub Docs**: Refined Ribbon Ligature `O(I.A)` SVGs (`r="154"` inner-ring breathing room), added `oia-github-social-preview.svg`, and updated all Markdown docs with `<picture>` dark/light mode support.
+- UI/UX polish: shared icon, notification, mobile navigation, select, table, toast, access-restricted, and not-found components; A4 print rules; local documentation badge and architecture SVG suite.
+- Security and runtime hardening for tenant-scoped asset reads, production secret validation, safer JSON handling, and credential-safe export requests.
 
 ## [1.0.0] - 2026-11-19
 ### Added

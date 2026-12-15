@@ -2,6 +2,7 @@ import { env } from '../../config/appConfig';
 import { prisma } from '../../db/client';
 import { AppError } from '../../middleware/errorHandler';
 import { GeminiCloudAdapter, OpenAiCloudAdapter } from '../ai/cloud.adapter';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export interface StrategyAiCapability {
   provider: string;
@@ -153,7 +154,8 @@ export class StrategyAiAdapter {
       }
       const match = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
       if (match) {
-        return { data: JSON.parse(match[0]) as T, providerUsed: provider, modelUsed, fallbackUsed: false };
+        const parsed = safeJsonParse<T | null>(match[0], null);
+        if (parsed !== null) return { data: parsed, providerUsed: provider, modelUsed, fallbackUsed: false };
       }
     } catch {
       // Safe fallback without corrupting project data

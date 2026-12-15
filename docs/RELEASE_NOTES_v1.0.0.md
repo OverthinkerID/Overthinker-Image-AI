@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/oia-logo.svg" alt="OIA – Overthinker Image AI" width="420" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/oia-lockup-horizontal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/oia-lockup-horizontal-light.svg" />
+    <img src="assets/brand/oia-lockup-horizontal-dark.svg" alt="OIA – Overthinker Image AI" width="380" />
+  </picture>
 </p>
 
 <p align="center">

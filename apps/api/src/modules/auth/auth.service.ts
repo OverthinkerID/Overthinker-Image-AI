@@ -47,12 +47,17 @@ export function sanitizeUser<T extends { passwordHash?: string; twoFactorSecret?
   return safe;
 }
 
-let localContextInitPromise: Promise<{ user: any; workspace: any }> | null = null;
+type LocalDefaultContext = {
+  user: Awaited<ReturnType<typeof prisma.user.upsert>>;
+  workspace: Awaited<ReturnType<typeof prisma.workspace.upsert>>;
+};
+
+let localContextInitPromise: Promise<LocalDefaultContext> | null = null;
 
 export class AuthService {
   async ensureLocalDefaultContext() {
     if (localContextInitPromise) return localContextInitPromise;
-    localContextInitPromise = (async () => {
+    localContextInitPromise = (async (): Promise<LocalDefaultContext> => {
       const localEmail = 'local@overthinker.studio';
       const user = await prisma.user.upsert({
         where: { email: localEmail },
@@ -121,7 +126,7 @@ export class AuthService {
     });
 
     const session = await this.createSession(user.id, workspace.id);
-    return { user: sanitizeUser(user), workspace, sessionToken: session.rawToken, expiresAt: session.expiresAt, verificationToken: verifyToken };
+    return { user: sanitizeUser(user), workspace, sessionToken: session.rawToken, expiresAt: session.expiresAt, ...(process.env.NODE_ENV !== 'production' ? { verificationToken: verifyToken } : {}) };
   }
 
   async login(input: { email: string; password: string; totpCode?: string; userAgent?: string; ipAddress?: string }) {
@@ -177,7 +182,9 @@ export class AuthService {
   async resolveSession(rawToken: string) {
     const session = await prisma.userSession.findUnique({ where: { tokenHash: hashToken(rawToken) }, include: { user: true } });
     if (!session || session.revokedAt || session.expiresAt <= new Date()) return null;
-    await prisma.userSession.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch(() => undefined);
+    await prisma.userSession.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch((err) => {
+      console.warn('[AuthService] Failed to update session lastSeenAt:', err instanceof Error ? err.message : err);
+    });
     return session;
   }
 
@@ -214,7 +221,7 @@ export class AuthService {
     await prisma.passwordReset.create({
       data: { userId: user.id, tokenHash: hashToken(rawToken), expiresAt: new Date(Date.now() + RESET_TTL_MS) },
     });
-    return { sent: true, resetToken: rawToken };
+    return { sent: true, ...(process.env.NODE_ENV !== 'production' ? { resetToken: rawToken } : {}) };
   }
 
   async resetPassword(rawToken: string, newPassword: string) {

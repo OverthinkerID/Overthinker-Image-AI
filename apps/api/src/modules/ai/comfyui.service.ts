@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export interface ComfyWorkflowParams {
   prompt: string; negativePrompt?: string; model?: string; seed?: number;
@@ -36,7 +37,7 @@ export function interpolateWorkflowTemplate(templateJson: string, params: ComfyW
     if (node && typeof node === 'object') return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, walk(v)]));
     return node;
   };
-  return walk(JSON.parse(templateJson)) as Record<string, unknown>;
+  return walk(safeJsonParse<unknown>(templateJson, {})) as Record<string, unknown>;
 }
 
 export class ComfyUiService {
@@ -57,7 +58,10 @@ export class ComfyUiService {
     try {
       const res = await fetch(`${this.baseUrl}/system_stats`, { signal: AbortSignal.timeout(4000) });
       if (!res.ok) return { ok: false, latencyMs: Date.now() - start, message: `ComfyUI returned HTTP ${res.status}`, models: [] };
-      const models = await this.listCheckpoints().catch(() => []);
+      const models = await this.listCheckpoints().catch((err) => {
+        console.warn('[ComfyUiService] Failed to list checkpoints:', err instanceof Error ? err.message : err);
+        return [] as string[];
+      });
       return { ok: true, latencyMs: Date.now() - start, message: 'Connected to local ComfyUI server.', models };
     } catch (err) {
       return { ok: false, latencyMs: Date.now() - start, message: err instanceof Error ? err.message : 'ComfyUI unreachable', models: [] };

@@ -3,6 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { prisma } from '../db/client';
 import { LocalStorageService } from './storage.service';
+import { getSecuritySecret } from '../utils/securitySecrets';
+import { safeJsonParse } from '../utils/safeJson';
 
 export interface StoragePutInput {
   workspaceId: string;
@@ -40,7 +42,7 @@ export class LocalFilesystemStorageProvider implements StorageProvider {
 
   constructor(rootDir: string, signingSecret?: string) {
     this.local = new LocalStorageService(rootDir);
-    this.signingSecret = signingSecret || process.env.STORAGE_SIGNING_SECRET || 'local-dev-storage-signing-key';
+    this.signingSecret = signingSecret || getSecuritySecret('STORAGE_SIGNING_SECRET', 'local-dev-storage-signing-key');
   }
 
   async putObject(input: StoragePutInput) {
@@ -101,8 +103,9 @@ export class LocalFilesystemStorageProvider implements StorageProvider {
       return null;
     }
     try {
-      const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { w: string; k: string; e: number };
-      if (!parsed.w || !parsed.k || parsed.e < Math.floor(Date.now() / 1000)) return null;
+      const parsed = safeJsonParse<{ w?: string; k?: string; e?: number } | null>(Buffer.from(payload, 'base64url').toString('utf8'), null);
+      if (!parsed) return null;
+      if (!parsed.w || !parsed.k || typeof parsed.e !== 'number' || parsed.e < Math.floor(Date.now() / 1000)) return null;
       return { workspaceId: parsed.w, storageKey: parsed.k };
     } catch {
       return null;

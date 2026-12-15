@@ -4,37 +4,165 @@
 
 @layer base {
   :root {
-    --background: 96 15% 7%;
-    --foreground: 90 20% 96%;
-    --card: 96 14% 10%;
-    --card-foreground: 90 20% 96%;
-    --primary: 95 34% 42%;
-    --primary-foreground: 90 25% 98%;
+    --background: 100 10% 6.5%;       /* #10120F */
+    --foreground: 90 25% 96%;         /* #F4F7F1 */
+    --sidebar: 96 14% 8%;             /* #141812 */
+    --card: 96 12% 10%;               /* #191D17 */
+    --card-foreground: 90 25% 96%;    /* #F4F7F1 */
+    --surface-elevated: 96 13% 13%;   /* #1E241C */
+    --popover: 96 12% 11%;
+    --popover-foreground: 90 25% 96%;
+    --primary: 95 32% 24%;            /* #394F29 */
+    --primary-light: 94 46% 68%;      /* #A7D487 */
+    --primary-foreground: 90 25% 96%; /* #F4F7F1 */
     --secondary: 96 14% 16%;
-    --secondary-foreground: 90 20% 96%;
+    --secondary-foreground: 90 25% 96%;
     --muted: 96 12% 14%;
-    --muted-foreground: 92 10% 66%;
-    --accent: 95 28% 22%;
-    --accent-foreground: 90 20% 96%;
-    --destructive: 0 72% 51%;
+    --muted-foreground: 94 9% 65%;    /* #A4AD9C */
+    --accent: 84 48% 74%;             /* #C5DD9E */
+    --accent-foreground: 100 10% 6.5%;
+    --destructive: 0 76% 58%;
     --destructive-foreground: 0 0% 98%;
+    --success: 152 68% 42%;
+    --warning: 38 92% 50%;
     --border: 96 14% 19%;
-    --input: 96 14% 18%;
-    --ring: 95 34% 45%;
-    --radius: 0.75rem;
+    --input: 96 14% 19%;
+    --ring: 94 46% 68%;               /* #A7D487 */
+    --radius: 0.875rem;
+
+    /* Pilar 1 Semantic Olive Design System Tokens */
+    --bg-canvas: #0D100C;
+    --accent-lime: #A7D487;
+    --focus-ring: #A7D487;
+    --surface-olive-tint: rgba(57, 79, 41, 0.16);
+
+    /* Selective Flat Design Complementary Creative Tokens */
+    --creative-cream: #F3E8D2;
+    --creative-orange: #D9824B;
+    --creative-yellow: #E5C663;
+    --creative-blue: #6F97B2;
+    --creative-coral: #D46A5E;
   }
+
+  html.light {
+    --background: 90 20% 97%;
+    --foreground: 96 20% 10%;
+    --sidebar: 90 16% 93%;
+    --card: 0 0% 100%;
+    --card-foreground: 96 20% 10%;
+    --surface-elevated: 90 16% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 96 20% 10%;
+    --primary: 95 32% 24%;            /* #394F29 */
+    --primary-light: 95 32% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 90 14% 91%;
+    --secondary-foreground: 96 20% 10%;
+    --muted: 90 14% 91%;
+    --muted-foreground: 96 10% 42%;
+    --accent: 95 32% 24%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 74% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 90 14% 85%;
+    --input: 90 14% 85%;
+    --ring: 95 32% 24%;
+
+    --bg-canvas: #EFF3EC;
+    --accent-lime: #394F29;
+    --focus-ring: #394F29;
+    --surface-olive-tint: rgba(57, 79, 41, 0.08);
+  }
+
+  /* Pilar 1 (#42): Optional High-Contrast Accessibility Mode */
+  html.high-contrast.dark {
+    --background: 0 0% 2%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 6%;
+    --surface-elevated: 0 0% 10%;
+    --muted-foreground: 90 18% 82%;
+    --border: 94 46% 68%;
+    --ring: 84 80% 72%;
+  }
+
+  html.high-contrast.light {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --surface-elevated: 90 10% 94%;
+    --muted-foreground: 0 0% 20%;
+    --border: 0 0% 15%;
+    --ring: 95 45% 20%;
+  }
+
+  /* Pilar 1 (#47): UI Density Modes */
+  html.density-compact {
+    font-size: 14px;
+  }
+  html.density-compact .studio-surface,
+  html.density-compact .flat-card {
+    border-radius: 12px;
+  }
+
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased selection:bg-[#394F29] selection:text-[#F4F7F1];
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Pilar 1 (#31): Consistent lime focus-ring for keyboard navigation */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }
 
-/* Overthinker Studio AP3-style static pill buttons */
-.ot-pill {
-  height: 36px;
-  border-radius: 999px;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+@keyframes oiaFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer utilities {
+  .studio-surface {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+  }
+  .flat-card {
+    background-color: hsl(var(--card));
+    border: 1.5px solid hsl(var(--border));
+    border-radius: 16px;
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+  .flat-card:hover {
+    border-color: rgba(167, 212, 135, 0.45);
+  }
+  .flat-grid-bg {
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(rgba(167, 212, 135, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .oia-page-enter {
+    animation: oiaFadeIn 180ms ease-out;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+  .studio-surface, .flat-card { break-inside: avoid; box-shadow: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -96,7 +96,9 @@ test('Phase 12: AI Brand Video & Motion Studio, 12 Templates, Deterministic Logo
   try {
     // 1. Setup Tenant A & Tenant B
     const regA = await apiCall('/auth/register', { method: 'POST', body: JSON.stringify({ email: 'vidA@brand.test', password: 'Password123!', name: 'Video A', workspaceName: 'Studio A' }) });
+    assert.equal(regA.status, 201, JSON.stringify(regA.body));
     const tokenA = regA.body.data.sessionToken;
+    await prisma.user.update({ where: { id: regA.body.data.user.id }, data: { isPlatformAdmin: true } });
 
     const regB = await apiCall('/auth/register', { method: 'POST', body: JSON.stringify({ email: 'vidB@brand.test', password: 'Password123!', name: 'Video B', workspaceName: 'Studio B' }) });
     const tokenB = regB.body.data.sessionToken;
@@ -164,7 +166,7 @@ test('Phase 12: AI Brand Video & Motion Studio, 12 Templates, Deterministic Logo
       headers: { Authorization: `Bearer ${tokenA}` },
       body: JSON.stringify({ profileName: 'Narrator ID', language: 'id-ID', consentGranted: false })
     });
-    assert.equal(voiceBlocked.status, 500);
+    assert.equal(voiceBlocked.status, 400);
 
     const voiceOk = await apiCall(`/projects/${projectId}/video/voice-audio`, {
       method: 'POST',

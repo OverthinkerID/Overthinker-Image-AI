@@ -28,7 +28,9 @@ export class AssetLibraryService {
     const asset = await prisma.brandAsset.findFirst({ where: { id: assetId, projectId } });
     if (!asset) throw new AppError(404, 'ASSET_NOT_FOUND', 'Asset not found.');
     await prisma.brandAsset.delete({ where: { id: assetId } });
-    await storage.deleteRelativeFile(asset.storagePath).catch(() => {});
+    await storage.deleteRelativeFile(asset.storagePath).catch((err) => {
+      console.warn('[AssetLibraryService] Failed to delete asset file:', err instanceof Error ? err.message : err);
+    });
     return { deleted: true, id: assetId };
   }
   async readAssetFile(projectId: string, assetId: string) {

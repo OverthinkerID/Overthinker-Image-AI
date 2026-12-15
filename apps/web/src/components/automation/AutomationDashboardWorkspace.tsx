@@ -1,4 +1,5 @@
 'use client';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import * as React from 'react';
 import { CheckCircle2, Cpu, Download, Layers, Pause, Play, RefreshCw, ShieldCheck, SkipForward, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -60,10 +61,10 @@ export function AutomationDashboardWorkspace({ projectId }: { projectId: string 
 
       {/* Summary Metrics */}
       <div className="grid gap-4 sm:grid-cols-4">
-        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Active / Waiting</p><p className="mt-1 text-2xl font-semibold">{activeWfCount}</p></CardContent></Card>
-        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Completed Pipelines</p><p className="mt-1 text-2xl font-semibold">{completedWfCount}</p></CardContent></Card>
-        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Failed Pipelines</p><p className="mt-1 text-2xl font-semibold">{failedWfCount}</p></CardContent></Card>
-        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Waiting Approvals</p><p className="mt-1 text-2xl font-semibold">{waitingApprovals.length}</p></CardContent></Card>
+        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Active / Waiting</p><p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{activeWfCount}</p></CardContent></Card>
+        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Completed Pipelines</p><p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{completedWfCount}</p></CardContent></Card>
+        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Failed Pipelines</p><p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{failedWfCount}</p></CardContent></Card>
+        <Card><CardContent className="pt-5"><p className="text-xs uppercase text-muted-foreground">Waiting Approvals</p><p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{waitingApprovals.length}</p></CardContent></Card>
       </div>
 
       {/* Operation Modes & Workflow Launcher */}
@@ -71,11 +72,11 @@ export function AutomationDashboardWorkspace({ projectId }: { projectId: string 
         <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div><CardTitle className="flex items-center gap-2"><Cpu className="h-5 w-5 text-primary" />Workflow Automation Manager</CardTitle><CardDescription>Durable SQLite-persisted 13-stage pipelines across Automatic, Semi-Automatic, and Manual modes.</CardDescription></div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="h-9 rounded-md border bg-background/60 px-3 text-sm">
+            <CustomSelect aria-label="Workflow operation mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="min-h-11 rounded-md border bg-background/60 px-3 text-sm">
               <option value="AUTOMATIC">Automatic Mode</option>
               <option value="SEMI_AUTOMATIC">Semi-Automatic (Checkpoints)</option>
               <option value="MANUAL">Manual Mode</option>
-            </select>
+            </CustomSelect>
             <Button disabled={busy} onClick={async () => {
               setBusy(true);
               try {
@@ -112,7 +113,7 @@ export function AutomationDashboardWorkspace({ projectId }: { projectId: string 
               <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
                 {wf.steps.map((st) => (
                   <div key={st.id} className="flex items-center justify-between rounded border px-2 py-1 text-[11px]">
-                    <span className="truncate">{st.name}</span>
+                    <span title={st.name} className="truncate">{st.name}</span>
                     <div className="flex items-center gap-1">
                       <span className="text-muted-foreground">{st.status}</span>
                       {st.status === 'FAILED' && <button type="button" onClick={async () => { await apiJson(`/projects/${projectId}/workflows/${wf.id}/steps/${st.stepKey}/retry`, { method: 'POST' }); await loadAll(); }} title="Retry"><RefreshCw className="h-3 w-3" /></button>}
@@ -132,7 +133,7 @@ export function AutomationDashboardWorkspace({ projectId }: { projectId: string 
           <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Layers className="h-4 w-4 text-primary" />Batch Generation (GPU-Safe Concurrency)</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-xs">
             <div className="grid grid-cols-3 gap-2">
-              <div><Label>Category</Label><select value={batchCategory} onChange={(e) => setBatchCategory(e.target.value)} className="mt-1 flex h-9 w-full rounded-md border bg-background/60 px-2 text-xs"><option value="LOGO_VARIATION">Logo Variations</option><option value="SOCIAL_MEDIA">Social Media</option><option value="STATIONERY">Stationery</option><option value="PACKAGING">Packaging</option><option value="MARKETING">Marketing</option><option value="MOCKUP">Mockups</option><option value="PRESENTATION">Presentations</option></select></div>
+              <div><Label>Category</Label><CustomSelect aria-label="Batch generation category" value={batchCategory} onChange={(e) => setBatchCategory(e.target.value)} className="mt-1 flex min-h-11 w-full rounded-md border bg-background/60 px-2 text-xs"><option value="LOGO_VARIATION">Logo Variations</option><option value="SOCIAL_MEDIA">Social Media</option><option value="STATIONERY">Stationery</option><option value="PACKAGING">Packaging</option><option value="MARKETING">Marketing</option><option value="MOCKUP">Mockups</option><option value="PRESENTATION">Presentations</option></CustomSelect></div>
               <div><Label>Outputs</Label><Input type="number" className="mt-1" value={batchCount} onChange={(e) => setBatchCount(e.target.value)} /></div>
               <div><Label>Concurrency</Label><Input type="number" min="1" max="4" className="mt-1" value={concurrency} onChange={(e) => setConcurrency(e.target.value)} /></div>
             </div>

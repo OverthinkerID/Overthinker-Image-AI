@@ -1,0 +1,10 @@
+<svg width="400" height="280" viewBox="0 0 400 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="280" rx="20" fill="#141812"/>
+  <rect x="18" y="16" width="150" height="22" rx="11" fill="#191D17" stroke="#D9824B" stroke-opacity="0.5"/>
+  <text x="93" y="31" text-anchor="middle" fill="#D9824B" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10" font-weight="700" letter-spacing="0.8">AI IMAGE · PRODUCT</text>
+  <rect x="140" y="70" width="120" height="150" rx="22" fill="#394F29" stroke="#A7D487" stroke-width="3"/>
+          <rect x="166" y="46" width="68" height="28" rx="8" fill="#E5C663"/>
+          <circle cx="200" cy="145" r="34" fill="#F3E8D2"/>
+          <circle cx="200" cy="145" r="16" fill="#D9824B"/>
+          <ellipse cx="200" cy="232" rx="95" ry="12" fill="#0A0C09"/>
+</svg>

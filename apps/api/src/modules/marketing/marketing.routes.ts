@@ -34,8 +34,10 @@ import {
   recordManualAnalytics,
   runPublishingPreflight
 } from './publishingAnalytics.service';
+import { MarketingToolsService } from './marketingTools.service';
 
 export const marketingRouter = Router({ mergeParams: true });
+const marketingTools = new MarketingToolsService();
 
 const p = (req: Request, key: string) => String((req.params as Record<string, string | string[]>)[key] || '');
 const ws = (req: Request) => req.auth?.workspaceId || 'ws_local_default';
@@ -74,8 +76,8 @@ marketingRouter.get(
       prisma.marketingRecommendation.findMany({ where: { workspaceId, projectId }, orderBy: { createdAt: 'desc' } })
     ]);
 
-    const totalImpressions = analyticsRows.reduce((s: number, r: any) => s + r.impressions, 0);
-    const totalClicks = analyticsRows.reduce((s: number, r: any) => s + r.clicks, 0);
+    const totalImpressions = analyticsRows.reduce((s, r) => s + r.impressions, 0);
+    const totalClicks = analyticsRows.reduce((s, r) => s + r.clicks, 0);
 
     res.json({
       kpis: {
@@ -85,7 +87,7 @@ marketingRouter.get(
         scheduledCount: scheduleItems.length,
         adCampaignsCount: adCampaigns.length,
         landingPagesCount: landingPages.length,
-        connectedPlatformsCount: connections.filter((c: any) => c.status === 'CONNECTED').length,
+        connectedPlatformsCount: connections.filter((c) => c.status === 'CONNECTED').length,
         totalImpressions,
         overallCtrPct: totalImpressions > 0 ? Number(((totalClicks / totalImpressions) * 100).toFixed(2)) : 0
       },
@@ -463,5 +465,96 @@ marketingRouter.post(
     const body = z.object({ periodLabel: z.string().optional() }).parse(req.body || {});
     const result = await generateMarketingPerformanceReport(ws(req), p(req, 'id'), body.periodLabel);
     res.status(201).json(result);
+  })
+);
+
+// Batch 7 Tools: UTM Builder & Channel Winner Evaluator
+marketingRouter.post(
+  '/utm-builder',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        baseUrl: z.string().min(1),
+        campaignName: z.string().min(1),
+        channels: z.array(z.string()).optional(),
+        contentVariant: z.string().optional(),
+        term: z.string().optional()
+      })
+      .parse(req.body);
+    res.json({ data: marketingTools.buildUtmLinks(body) });
+  })
+);
+
+marketingRouter.get(
+  '/analytics/winner',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    res.json({ data: await marketingTools.evaluateCampaignWinner(ws(req), p(req, 'id')) });
+  })
+);
+
+// Pilar 6: Copy Compliance Guard, Break-Even ROAS, Calendar Export (CSV/ICS) & KOL/Carousel Brief
+marketingRouter.post(
+  '/copywriting/audit',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        platform: z.string().min(1),
+        text: z.string(),
+        isPaidAd: z.boolean().optional(),
+      })
+      .parse(req.body);
+    res.json({ data: marketingTools.auditCopyCompliance(body) });
+  })
+);
+
+marketingRouter.post(
+  '/ads/break-even-roas',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        sellingPrice: z.number().positive(),
+        cogs: z.number().nonnegative(),
+        paymentAndPlatformFeePct: z.number().min(0).max(50).optional(),
+        shippingCost: z.number().nonnegative().optional(),
+        targetNetMarginPct: z.number().min(0).max(80).optional(),
+        currency: z.string().optional(),
+      })
+      .parse(req.body);
+    res.json({ data: marketingTools.calculateBreakEvenRoas(body) });
+  })
+);
+
+marketingRouter.get(
+  '/calendars/:calendarId/export',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const fmt = String(req.query.format || 'csv').toLowerCase() === 'ics' ? 'ics' : 'csv';
+    const out = await marketingTools.exportCalendar(ws(req), p(req, 'id'), p(req, 'calendarId'), fmt);
+    if (String(req.query.download || '') === '1') {
+      res.setHeader('Content-Type', out.mimeType);
+      res.setHeader('Content-Disposition', `attachment; filename="${out.filename}"`);
+      return void res.send(out.content);
+    }
+    res.json({ data: out });
+  })
+);
+
+marketingRouter.post(
+  '/briefs/kol-carousel',
+  requirePermission('projects:view'),
+  wrap(async (req: Request, res: Response) => {
+    const body = z
+      .object({
+        mode: z.enum(['CAROUSEL', 'KOL']),
+        topic: z.string().min(1),
+        platform: z.string().optional(),
+        creatorTier: z.string().optional(),
+      })
+      .parse(req.body);
+    res.status(201).json({ data: await marketingTools.generateKolOrCarouselBrief(ws(req), p(req, 'id'), body) });
   })
 );

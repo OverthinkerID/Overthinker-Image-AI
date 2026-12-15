@@ -2,6 +2,7 @@ import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
 import { GeminiCloudAdapter, OpenAiCloudAdapter } from './cloud.adapter';
 import { ComfyUiService } from './comfyui.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export type AiExecutionMode = 'LOCAL_ONLY' | 'CLOUD_ONLY' | 'HYBRID';
 
@@ -30,7 +31,7 @@ export class AiProviderManager {
   async listProviders(): Promise<SafeProviderView[]> {
     await this.ensureDefaultProviders();
     const rows = await prisma.aiProviderConfig.findMany({ orderBy: { createdAt: 'asc' } });
-    return rows.map((r) => ({ id: r.id, name: r.name, mode: r.mode, providerType: r.providerType, baseUrl: r.baseUrl, defaultModel: r.defaultModel, hasApiKey: r.hasApiKey, settings: JSON.parse(r.settingsJson || '{}'), isActive: r.isActive, healthStatus: r.healthStatus, lastCheckedAt: r.lastCheckedAt }));
+    return rows.map((r) => ({ id: r.id, name: r.name, mode: r.mode, providerType: r.providerType, baseUrl: r.baseUrl, defaultModel: r.defaultModel, hasApiKey: r.hasApiKey, settings: safeJsonParse<Record<string, unknown>>(r.settingsJson, {}), isActive: r.isActive, healthStatus: r.healthStatus, lastCheckedAt: r.lastCheckedAt }));
   }
 
   async updateProviderConfig(providerType: string, updates: { mode?: AiExecutionMode; baseUrl?: string | null; defaultModel?: string | null; isActive?: boolean; settings?: Record<string, unknown> }) {
@@ -39,7 +40,7 @@ export class AiProviderManager {
       where: { providerType },
       data: { ...(updates.mode ? { mode: updates.mode } : {}), ...(updates.baseUrl !== undefined ? { baseUrl: updates.baseUrl } : {}), ...(updates.defaultModel !== undefined ? { defaultModel: updates.defaultModel } : {}), ...(updates.isActive !== undefined ? { isActive: updates.isActive } : {}), ...(updates.settings ? { settingsJson: JSON.stringify(updates.settings) } : {}) },
     });
-    return { id: updated.id, name: updated.name, mode: updated.mode, providerType: updated.providerType, baseUrl: updated.baseUrl, defaultModel: updated.defaultModel, hasApiKey: updated.hasApiKey, settings: JSON.parse(updated.settingsJson || '{}'), isActive: updated.isActive, healthStatus: updated.healthStatus, lastCheckedAt: updated.lastCheckedAt };
+    return { id: updated.id, name: updated.name, mode: updated.mode, providerType: updated.providerType, baseUrl: updated.baseUrl, defaultModel: updated.defaultModel, hasApiKey: updated.hasApiKey, settings: safeJsonParse<Record<string, unknown>>(updated.settingsJson, {}), isActive: updated.isActive, healthStatus: updated.healthStatus, lastCheckedAt: updated.lastCheckedAt };
   }
 
   async testConnection(providerType: string) {

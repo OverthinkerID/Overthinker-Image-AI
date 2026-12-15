@@ -2,6 +2,7 @@ import { env } from '../../config/appConfig';
 import type { LogoAnalysisResult } from '../analyzer/logo.analyzer';
 import type { SuggestedBrandColor } from '../analyzer/color.extractor';
 import type { TypographyAnalysisResult } from '../analyzer/typography.analyzer';
+import { safeJsonParse } from '../../utils/safeJson';
 
 export interface BrandPersonalityInput {
   brandName: string; industry?: string | null; description?: string | null;
@@ -34,7 +35,8 @@ function parseJsonResponse(rawText: string, providerType: string, modelName: str
   const match = rawText.match(/\{[\s\S]*\}/);
   if (!match) return null;
   try {
-    const parsed = JSON.parse(match[0]);
+    const parsed = safeJsonParse<Record<string, unknown> | null>(match[0], null);
+    if (!parsed) return null;
     if (!parsed.visualStyle || !parsed.brandPositioning) return null;
     return {
       personalityTraits: Array.isArray(parsed.personalityTraits) ? parsed.personalityTraits.slice(0, 6) : ['Modern', 'Distinctive'],
@@ -48,7 +50,10 @@ function parseJsonResponse(rawText: string, providerType: string, modelName: str
       designRules: Array.isArray(parsed.designRules) ? parsed.designRules.map(String) : [],
       providerType, modelName,
     };
-  } catch { return null; }
+  } catch (err) {
+    console.warn('[AiProviderAdapter] Failed to parse provider JSON response:', err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 export class HeuristicPersonalityAdapter implements AiBrandPersonalityAdapter {

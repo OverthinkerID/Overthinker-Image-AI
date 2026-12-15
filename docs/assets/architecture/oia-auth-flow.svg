@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="276" viewBox="0 0 960 276" role="img" aria-label="Authentication &amp; Tenant Isolation Flow">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#A7D487"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6F97B2"/>
+    </marker>
+  </defs>
+  <rect width="960" height="276" rx="18" fill="#10120F" stroke="#394F29" stroke-width="1.5"/>
+  <text x="32" y="40" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Authentication &amp; Tenant Isolation Flow</text>
+  <text x="32" y="60" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500">Dual-mode authentication supporting seamless local workstation use and strict multi-tenant SaaS RBAC</text>
+  <line x1="32" y1="74" x2="928" y2="74" stroke="#394F29" stroke-opacity="0.7"/>
+  <rect x="32" y="96" width="260" height="150" rx="12" fill="#191D17" stroke="#A7D487" stroke-width="1.5"/>
+  <rect x="32" y="96" width="260" height="4" rx="2" fill="#A7D487"/>
+  <text x="46" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Local Edition (APP_EDITION=LOCAL)</text>
+  <rect x="218" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#A7D487" stroke-width="1"/>
+  <text x="248" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">LOCAL</text>
+  <text x="46" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">ensureLocalDefaultContext()</text>
+  <text x="46" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Auto-creates usr_local_owner</text>
+  <text x="46" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Auto-creates ws_local_default</text>
+  <text x="46" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Zero login friction on localhost</text>
+  <rect x="336" y="96" width="288" height="150" rx="12" fill="#191D17" stroke="#6F97B2" stroke-width="1.5"/>
+  <rect x="336" y="96" width="288" height="4" rx="2" fill="#6F97B2"/>
+  <text x="350" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Cloud Edition (APP_EDITION=SAAS)</text>
+  <rect x="550" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#6F97B2" stroke-width="1"/>
+  <text x="580" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">SAAS</text>
+  <text x="350" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">scrypt password hash + timingSafeEqual</text>
+  <text x="350" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Account lockout (5 failed attempts)</text>
+  <text x="350" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Optional TOTP 2FA verification</text>
+  <text x="350" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">SHA-256 hashed session token</text>
+  <rect x="668" y="96" width="260" height="150" rx="12" fill="#191D17" stroke="#D9824B" stroke-width="1.5"/>
+  <rect x="668" y="96" width="260" height="4" rx="2" fill="#D9824B"/>
+  <text x="682" y="122" fill="#F4F7F1" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Authorization &amp; Isolation</text>
+  <rect x="854" y="107" width="60" height="20" rx="6" fill="#141812" stroke="#D9824B" stroke-width="1"/>
+  <text x="884" y="120" text-anchor="middle" fill="#C5DD9E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600">RBAC</text>
+  <text x="682" y="142" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">WorkspaceMember RBAC roles</text>
+  <text x="682" y="159" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">assertProjectTenantAccess()</text>
+  <text x="682" y="176" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Client Portal strict isolation</text>
+  <text x="682" y="193" fill="#A4AD9C" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">AES-256-GCM encrypted secrets</text>
+  <line x1="624" y1="171" x2="662" y2="171" stroke="#A7D487" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

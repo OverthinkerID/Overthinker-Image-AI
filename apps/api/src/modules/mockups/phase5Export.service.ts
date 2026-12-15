@@ -68,7 +68,10 @@ export class Phase5ExportService {
     archive.pipe(stream);
     for (const m of mockups) {
       if (!m.renderedPath) continue;
-      const buf = await storage.readRelativeFile(m.renderedPath).catch(() => null);
+      const buf = await storage.readRelativeFile(m.renderedPath).catch((err) => {
+        console.warn('[Phase5ExportService] Failed to read mockup for ZIP:', m.renderedPath, err instanceof Error ? err.message : err);
+        return null;
+      });
       if (buf) archive.append(buf, { name: `mockups/${m.title.replace(/[^a-zA-Z0-9._-]/g, '_')}.png` });
     }
     await archive.finalize();

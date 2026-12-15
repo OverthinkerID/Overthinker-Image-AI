@@ -8,6 +8,7 @@ import { GraphicElementsService } from './graphicElements.service';
 import { LogoSystemService } from './logoSystem.service';
 import { TemplateEngineService } from './templateEngine.service';
 import { TypographySystemService } from './typographySystem.service';
+import { BrandKitToolsService } from './brandKitTools.service';
 
 const logoSystem = new LogoSystemService();
 const colorSystem = new ColorSystemService();
@@ -17,6 +18,7 @@ const templateEngine = new TemplateEngineService();
 const designDocs = new DesignDocumentService();
 const assetLibrary = new AssetLibraryService();
 const exportEngine = new ExportEngineService();
+const brandKitTools = new BrandKitToolsService();
 const fontUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 const p = (req: Request, key: string) => String((req.params as Record<string, string | string[]>)[key] || '');
 
@@ -69,4 +71,29 @@ designEngineRouter.post('/documents/:documentId/export', async (req, res, next) 
 });
 designEngineRouter.post('/export/package', async (req, res, next) => {
   try { const { buffer, filename } = await exportEngine.exportProjectZipPackage(p(req, 'id'), req.body?.assetIds); res.setHeader('Content-Type', 'application/zip'); res.setHeader('Content-Disposition', `attachment; filename="${filename}"`); res.send(buffer); } catch (e) { next(e); }
+});
+
+designEngineRouter.get('/color-systems/contrast-audit', async (req, res, next) => {
+  try { res.json({ data: await brandKitTools.auditColorSystemContrast(p(req, 'id')) }); } catch (e) { next(e); }
+});
+designEngineRouter.get('/color-systems/tokens', async (req, res, next) => {
+  try {
+    const primaryHex = typeof req.query.primaryHex === 'string' ? req.query.primaryHex : undefined;
+    res.json({ data: await brandKitTools.generateBrandColorTokens(p(req, 'id'), primaryHex) });
+  } catch (e) { next(e); }
+});
+designEngineRouter.post('/color-systems/colorblind-sim', async (req, res, next) => {
+  try {
+    const colors = Array.isArray(req.body?.colors) ? req.body.colors : undefined;
+    res.json({ data: await brandKitTools.simulateColorBlindness(p(req, 'id'), colors) });
+  } catch (e) { next(e); }
+});
+designEngineRouter.get('/brand-health', async (req, res, next) => {
+  try { res.json({ data: await brandKitTools.auditBrandIdentityHealth(p(req, 'id')) }); } catch (e) { next(e); }
+});
+designEngineRouter.get('/brand-kit/export', async (req, res, next) => {
+  try { res.json({ data: await brandKitTools.exportBrandKitJson(p(req, 'id')) }); } catch (e) { next(e); }
+});
+designEngineRouter.post('/brand-kit/import', async (req, res, next) => {
+  try { res.status(201).json({ data: await brandKitTools.importBrandKitJson(p(req, 'id'), req.body) }); } catch (e) { next(e); }
 });

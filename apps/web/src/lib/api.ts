@@ -91,15 +91,46 @@ export interface UpdateProjectPayload { name?: string; description?: string | nu
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:4000/api/v1';
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+export async function responseError(response: Response, fallback: string): Promise<string> {
+  try {
+    const payload = await response.clone().json();
+    return payload?.error?.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers || {});
   if (typeof window !== 'undefined') {
     const wsId = window.localStorage.getItem('bf_active_workspace');
     if (wsId && !headers.has('x-workspace-id')) headers.set('x-workspace-id', wsId);
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers, credentials: 'include', cache: 'no-store' });
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort();
+  if (init?.signal?.aborted) controller.abort();
+  else init?.signal?.addEventListener('abort', forwardAbort, { once: true });
+  const timeoutId = setTimeout(() => controller.abort(), 120_000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal, credentials: 'include', cache: 'no-store' });
+  } catch (error) {
+    if (controller.signal.aborted) throw new ApiError('Request timed out or was cancelled. Please try again.', 408, 'REQUEST_ABORTED');
+    if (error instanceof TypeError) throw new ApiError('Cannot reach the OIA API. Check that the API server is running.', 0, 'API_UNREACHABLE');
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+    init?.signal?.removeEventListener('abort', forwardAbort);
+  }
   const payload = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(payload?.error?.message || `Request failed with status ${res.status}`);
+  if (!res.ok) throw new ApiError(payload?.error?.message || `Request failed with status ${res.status}`, res.status, payload?.error?.code);
   return payload.data as T;
 }
 

@@ -6,6 +6,7 @@ import archiver from 'archiver';
 import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
 import { checkFfmpegAvailability } from './videoProvider.adapter';
+import { AppError } from '../../middleware/errorHandler';
 
 const execFileAsync = promisify(execFile);
 
@@ -251,7 +252,7 @@ export async function createDeterministicLogoAnimation(
       where: { videoProjectId: input.videoProjectId, workspaceId, projectId },
       include: { tracks: true }
     });
-    const logoTrack = timeline?.tracks.find((t: any) => t.trackType === 'LOGO');
+    const logoTrack = timeline?.tracks.find((t) => t.trackType === 'LOGO');
     if (logoTrack) {
       await prisma.videoClip.create({
         data: {
@@ -274,7 +275,7 @@ export async function createVoiceProfileAndAudio(
   input: { profileName: string; language?: string; consentGranted: boolean; consentNote?: string; text?: string; timelineId?: string }
 ) {
   if (!input.consentGranted) {
-    throw new Error('Explicit voice consent (consentGranted=true) is required before creating or cloning a voice profile');
+    throw new AppError(400, 'VOICE_CONSENT_REQUIRED', 'Explicit voice consent (consentGranted=true) is required before creating or cloning a voice profile');
   }
 
   const profile = await prisma.voiceProfile.create({
@@ -429,8 +430,8 @@ export async function runVideoQualityControl(workspaceId: string, projectId: str
   if (!vp) throw new Error('Video project not found');
 
   const hasTimeline = vp.timelines.length > 0;
-  const hasLogoTrack = vp.timelines.some((t: any) => t.tracks.some((tr: any) => tr.trackType === 'LOGO'));
-  const hasRender = vp.renderJobs.some((r: any) => r.status === 'COMPLETED');
+  const hasLogoTrack = vp.timelines.some((t) => t.tracks.some((tr) => tr.trackType === 'LOGO'));
+  const hasRender = vp.renderJobs.some((r) => r.status === 'COMPLETED');
 
   const checks = [
     { key: 'TIMELINE_PRESENT', passed: hasTimeline, message: hasTimeline ? 'Timeline configured' : 'Missing timeline' },

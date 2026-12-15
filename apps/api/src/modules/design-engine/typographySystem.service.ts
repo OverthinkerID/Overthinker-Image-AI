@@ -2,6 +2,7 @@ import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
 import { AppError } from '../../middleware/errorHandler';
 import { LocalStorageService } from '../../services/storage.service';
+import { safeJsonParse } from '../../utils/safeJson';
 
 const storage = new LocalStorageService(env.storageRoot);
 
@@ -49,7 +50,7 @@ export class TypographySystemService {
     const latest = await prisma.typographySystem.findFirst({ where: { projectId, isActive: true }, orderBy: { version: 'desc' } });
     const fontEntry = { fontFamily: fontFamilyName, filename: file.originalname, storagePath: saved.storagePath, license, uploadedAt: new Date().toISOString() };
     if (latest) {
-      const existingFonts = JSON.parse(latest.customFontsJson || '[]') as unknown[];
+      const existingFonts = safeJsonParse<unknown[]>(latest.customFontsJson, []);
       existingFonts.push(fontEntry);
       await prisma.typographySystem.update({ where: { id: latest.id }, data: { customFontsJson: JSON.stringify(existingFonts) } });
     }

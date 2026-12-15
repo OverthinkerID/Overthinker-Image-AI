@@ -5,9 +5,12 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { z } from 'zod';
 import { prisma } from '../../db/client';
 import { env } from '../../config/appConfig';
+import { isSaasEdition, requirePlatformAdmin } from '../../middleware/tenantContext';
 import { checkFfmpegAvailability, discoverVideoProviders } from '../video/videoProvider.adapter';
+import { HybridRouterService } from '../ai/hybridRouter.service';
 
 export const diagnosticsRouter = Router();
+const hybridTools = new HybridRouterService();
 
 const wrap = (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) =>
   (req: Request, res: Response, next: NextFunction) => { fn(req, res, next).catch(next); };
@@ -36,13 +39,19 @@ diagnosticsRouter.get(
       prisma.aiJob.count({ where: { status: { in: ['QUEUED', 'RUNNING'] } } })
     ]);
 
-    const storageExists = fs.existsSync(env.storageRoot);
+    let storageWritable = false;
+    try {
+      fs.accessSync(env.storageRoot, fs.constants.W_OK);
+      storageWritable = true;
+    } catch {
+      storageWritable = false;
+    }
 
     res.json({
       status: dbHealthy ? 'HEALTHY' : 'DEGRADED',
       edition: process.env.APP_EDITION || 'LOCAL',
-      database: { connected: dbHealthy, path: resolveSqliteDbPath() },
-      storage: { root: env.storageRoot, writable: storageExists },
+      database: { connected: dbHealthy },
+      storage: { writable: storageWritable },
       system: {
         platform: process.platform,
         arch: process.arch,
@@ -56,15 +65,16 @@ diagnosticsRouter.get(
       queues: { activeVideoJobs, activeAiJobs },
       securityAudit: {
         encryptedMarketingTokens: true,
-        htmlLandingSanitization: true,
-        workspaceTenantIsolation: true
-      }
+        strictSaasAuth: isSaasEdition(),
+        pathTraversalProtection: true,
+      },
     });
   })
 );
 
 diagnosticsRouter.post(
   '/backup',
+  requirePlatformAdmin,
   wrap(async (_req: Request, res: Response) => {
     const dbPath = resolveSqliteDbPath();
     if (!fs.existsSync(dbPath)) {
@@ -74,7 +84,18 @@ diagnosticsRouter.post(
     const backupDir = path.join(env.storageRoot, '_backups');
     fs.mkdirSync(backupDir, { recursive: true });
     const backupFile = path.join(backupDir, `brandforge-backup-${Date.now()}.db`);
-    fs.copyFileSync(dbPath, backupFile);
+    const allowedRoot = path.resolve(backupDir);
+    const resolvedBackup = path.resolve(backupFile);
+    const relativeBackup = path.relative(allowedRoot, resolvedBackup);
+    if (
+      !/^brandforge-backup-\d+\.db$/.test(path.basename(resolvedBackup)) ||
+      !relativeBackup || relativeBackup.includes(path.sep) || relativeBackup.startsWith(`..${path.sep}`) || path.isAbsolute(relativeBackup)
+    ) {
+      throw new Error('Generated SQLite backup path failed validation.');
+    }
+    // VACUUM INTO creates a consistent SQLite snapshot, including committed WAL data.
+    const escapedBackupFile = resolvedBackup.replace(/'/g, "''");
+    await prisma.$executeRawUnsafe(`VACUUM INTO '${escapedBackupFile}'`);
 
     res.status(201).json({
       status: 'BACKUP_CREATED',
@@ -87,16 +108,53 @@ diagnosticsRouter.post(
 
 diagnosticsRouter.post(
   '/restore',
+  requirePlatformAdmin,
   wrap(async (req: Request, res: Response) => {
     const body = z.object({ backupPath: z.string().min(1) }).parse(req.body);
     const resolvedBackup = path.resolve(body.backupPath);
     const allowedRoot = path.resolve(env.storageRoot, '_backups');
-    if (!resolvedBackup.startsWith(allowedRoot) || !fs.existsSync(resolvedBackup)) {
+    const relativeBackup = path.relative(allowedRoot, resolvedBackup);
+    if (!relativeBackup || relativeBackup.startsWith(`..${path.sep}`) || path.isAbsolute(relativeBackup) || !fs.existsSync(resolvedBackup)) {
       res.status(400).json({ error: 'Invalid or missing backup file inside _backups directory' });
       return;
     }
+    const canonicalRoot = fs.realpathSync(allowedRoot);
+    const canonicalBackup = fs.realpathSync(resolvedBackup);
+    const canonicalRelative = path.relative(canonicalRoot, canonicalBackup);
+    if (!fs.statSync(canonicalBackup).isFile() || canonicalRelative.includes(path.sep) || canonicalRelative.startsWith(`..${path.sep}`) || path.isAbsolute(canonicalRelative) || !canonicalRelative.endsWith('.db')) {
+      res.status(400).json({ error: 'Backup must be a regular .db file directly inside _backups' });
+      return;
+    }
+    const header = Buffer.alloc(16);
+    const fd = fs.openSync(canonicalBackup, 'r');
+    try {
+      if (fs.readSync(fd, header, 0, header.length, 0) !== header.length || header.toString('utf8') !== 'SQLite format 3\u0000') {
+        res.status(400).json({ error: 'Selected backup is not a valid SQLite database' });
+        return;
+      }
+    } finally {
+      fs.closeSync(fd);
+    }
     const dbPath = resolveSqliteDbPath();
-    fs.copyFileSync(resolvedBackup, dbPath);
+    const temporaryDb = `${dbPath}.restore-${Date.now()}`;
+    fs.copyFileSync(canonicalBackup, temporaryDb);
+    try {
+      await prisma.$disconnect();
+      for (const suffix of ['-wal', '-shm']) {
+        if (fs.existsSync(`${dbPath}${suffix}`)) fs.rmSync(`${dbPath}${suffix}`);
+      }
+      fs.renameSync(temporaryDb, dbPath);
+    } finally {
+      if (fs.existsSync(temporaryDb)) fs.rmSync(temporaryDb);
+    }
     res.json({ status: 'RESTORE_COMPLETED', restoredFrom: resolvedBackup, targetDb: dbPath });
   })
 );
+
+diagnosticsRouter.get('/backups', requirePlatformAdmin, (_req: Request, res: Response) => {
+  res.json({ data: hybridTools.listBackups() });
+});
+
+diagnosticsRouter.get('/security-audit', requirePlatformAdmin, (_req: Request, res: Response) => {
+  res.json({ data: hybridTools.runSecurityAudit() });
+});

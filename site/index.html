@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OIA Studio — Overthinker Image AI</title>
+  <meta name="description" content="Local-first & cloud-ready AI Brand Identity, Design, Strategy, Marketing & Motion Studio. Built with Next.js 14, Express 4, Prisma & SQLite." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='24' y='24' width='464' height='464' rx='112' fill='%23151A12' stroke='%23394F29' stroke-width='16'/%3E%3Ccircle cx='256' cy='256' r='154' fill='none' stroke='%23F4F7F1' stroke-width='32'/%3E%3Cpath fill='none' stroke='%23F4F7F1' stroke-width='18' stroke-linecap='round' stroke-linejoin='round' d='M178 214 L178 296 C178 312, 208 312, 218 288 L254 212 L292 296'/%3E%3Crect x='230' y='264' width='56' height='12' rx='6' fill='%23A7D487'/%3E%3Cpath fill='none' stroke='%23F4F7F1' stroke-width='18' stroke-linecap='round' d='M292 212 L332 296'/%3E%3Ccircle cx='212' cy='296' r='7.5' fill='%23A7D487'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #10120F;
+      --surface: #191D17;
+      --surface-elevated: #20261D;
+      --active: #141812;
+      --border: rgba(167, 212, 135, 0.16);
+      --border-strong: rgba(167, 212, 135, 0.34);
+      --primary: #394F29;
+      --primary-hover: #476233;
+      --accent: #A7D487;
+      --accent-soft: rgba(167, 212, 135, 0.12);
+      --text: #F4F7F1;
+      --text-muted: #A4AD9C;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F4F7F1;
+      --surface: #FFFFFF;
+      --surface-elevated: #EBF1E5;
+      --active: #E3ECD9;
+      --border: rgba(57, 79, 41, 0.16);
+      --border-strong: rgba(57, 79, 41, 0.34);
+      --primary: #394F29;
+      --primary-hover: #2C3E1F;
+      --accent: #394F29;
+      --accent-soft: rgba(57, 79, 41, 0.09);
+      --text: #10120F;
+      --text-muted: #525B4A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-title { font-size: 18px; line-height: 1.1; }
+    .brand-sub {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+    }
+    .nav-links a {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover {
+      background: var(--active);
+      color: var(--text);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #F4F7F1;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-icon { padding: 9px 11px; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 48px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(32px, 4.4vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 26px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 7px;
+    }
+
+    /* Interactive Studio Preview Card */
+    .studio-frame {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--active);
+      border-bottom: 1.5px solid var(--border);
+      gap: 10px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+    .studio-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .studio-tab {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .studio-tab.active {
+      background: var(--primary);
+      color: #F4F7F1;
+    }
+    .studio-body {
+      padding: 20px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .studio-panel { display: none; }
+    .studio-panel.active { display: block; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 16px; font-weight: 700; }
+    .panel-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 16px; font-weight: 700; }
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .swatch {
+      flex: 1;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 4px 6px;
+      font-size: 10px;
+      font-family: var(--mono);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -0.025em;
+    }
+    .section-head p { color: var(--text-muted); max-width: 560px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--text-muted); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--active);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code Box */
+    .code-box {
+      background: #0C0E0A;
+      color: #E9EFE4;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      position: relative;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(167, 212, 135, 0.35);
+      background: #1B2217;
+      color: #D7EEBA;
+      cursor: pointer;
+    }
+
+    /* Notice Banner */
+    .notice {
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 18px;
+    }
+    .notice strong { color: var(--text); }
+
+    /* Footer */
+    footer {
+      border-top: 1.5px solid var(--border);
+      padding: 36px 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true">
+          <rect x="24" y="24" width="464" height="464" rx="112" fill="#151A12" stroke="#394F29" stroke-width="18"/>
+          <circle cx="256" cy="256" r="154" fill="none" stroke="#F4F7F1" stroke-width="32"/>
+          <path fill="none" stroke="#F4F7F1" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M178 214 L178 296 C178 312, 208 312, 218 288 L254 212 L292 296"/>
+          <rect x="230" y="264" width="56" height="12" rx="6" fill="#A7D487"/>
+          <path fill="none" stroke="#F4F7F1" stroke-width="18" stroke-linecap="round" d="M292 212 L332 296"/>
+          <circle cx="212" cy="296" r="7.5" fill="#A7D487"/>
+        </svg>
+        <span>
+          <span class="brand-title">OIA Studio</span>
+          <span class="brand-sub">OVERTHINKER IMAGE AI</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#editions">Editions</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#ecosystem">Ecosystem</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle theme">☀︎ / ☾</button>
+        <a class="btn btn-primary" href="#quickstart">Run Studio</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top: none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill"><span class="pill-dot"></span> v1.0.0 · Phases 1–12 &amp; Pilars 1–10</div>
+          <h1>AI Brand Identity, Design &amp; Motion Studio.</h1>
+          <p class="hero-lead">
+            <strong>OIA – Overthinker Image AI</strong> menyatukan vault logo SHA-256, Brand DNA, Design Engine (Fabric.js), Mockup 3D, Creative Director, Marketing Growth, dan Video Motion dalam satu monorepo TypeScript yang siap jalan lokal maupun cloud.
+          </p>
+          <div class="hero-cta">
+            <a href="#quickstart" class="btn btn-primary">Quick Start Local</a>
+            <a href="#editions" class="btn">Compare Local vs Cloud</a>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-chip">Next.js 14 + React 18</span>
+            <span class="meta-chip">Express 4 + Prisma 5</span>
+            <span class="meta-chip">SQLite + S3/Local</span>
+            <span class="meta-chip">32 Test Suites Verified</span>
+          </div>
+        </div>
+
+        <div class="studio-frame" aria-label="Interactive Studio Preview">
+          <div class="studio-topbar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div class="studio-tabs" role="tablist">
+              <button class="studio-tab active" data-tab="dna" type="button">Brand DNA</button>
+              <button class="studio-tab" data-tab="editor" type="button">Image Editor</button>
+              <button class="studio-tab" data-tab="marketing" type="button">Marketing</button>
+              <button class="studio-tab" data-tab="video" type="button">Video &amp; Sync</button>
+            </div>
+          </div>
+
+          <div class="studio-body">
+            <div class="studio-panel active" id="panel-dna">
+              <div class="panel-header">
+                <span class="panel-title">Brand DNA &amp; Vector Vault</span>
+                <span class="panel-badge">SHA-256 Immutable</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Brand Health</div><div class="kpi-val">94 / 100</div></div>
+                <div class="kpi"><div class="kpi-label">WCAG Contrast</div><div class="kpi-val">AAA 14.2:1</div></div>
+                <div class="kpi"><div class="kpi-label">SVG Sanitizer</div><div class="kpi-val">Clean</div></div>
+              </div>
+              <p style="font-size:13.5px;color:var(--text-muted);">Ekstraksi palet warna, simulasi buta warna (Protanopia/Deuteranopia/Tritanopia), generator tile pola brand, dan konversi monokrom otomatis.</p>
+              <div class="swatch-row">
+                <div class="swatch" style="background:#394F29;color:#F4F7F1;">#394F29</div>
+                <div class="swatch" style="background:#A7D487;color:#10120F;">#A7D487</div>
+                <div class="swatch" style="background:#141812;color:#F4F7F1;">#141812</div>
+                <div class="swatch" style="background:#F4F7F1;color:#10120F;">#F4F7F1</div>
+              </div>
+            </div>
+
+            <div class="studio-panel" id="panel-editor">
+              <div class="panel-header">
+                <span class="panel-title">Non-Destructive Image Studio</span>
+                <span class="panel-badge">Operation Graph</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Histogram</div><div class="kpi-val">RGB + DPI</div></div>
+                <div class="kpi"><div class="kpi-label">Die-Cut Sticker</div><div class="kpi-val">SVG + PNG</div></div>
+                <div class="kpi"><div class="kpi-label">Logo Shield</div><div class="kpi-val">Protected</div></div>
+              </div>
+              <p style="font-size:13.5px;color:var(--text-muted);">Pipeline edit berversi tanpa merusak aset asli, inspeksi DPI &amp; eksposur, estimasi ukuran ekspor (PNG/WebP/JPEG), dan generator stiker die-cut.</p>
+            </div>
+
+            <div class="studio-panel" id="panel-marketing">
+              <div class="panel-header">
+                <span class="panel-title">Marketing, Ads &amp; Strategy</span>
+                <span class="panel-badge">Compliance Guard</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Break-Even ROAS</div><div class="kpi-val">2.40x</div></div>
+                <div class="kpi"><div class="kpi-label">Calendar Export</div><div class="kpi-val">CSV + .ICS</div></div>
+                <div class="kpi"><div class="kpi-label">Strategy Matrix</div><div class="kpi-val">6-Dimensi</div></div>
+              </div>
+              <p style="font-size:13.5px;color:var(--text-muted);">Audit kepatuhan copywriting iklan, kalkulator ROAS, brief KOL/Carousel, ekspor kalender RFC 5545, dan 22-section Strategy Report.</p>
+            </div>
+
+            <div class="studio-panel" id="panel-video">
+              <div class="panel-header">
+                <span class="panel-title">Video Motion &amp; Ecosystem Sync</span>
+                <span class="panel-badge">4 Studio Apps</span>
+              </div>
+              <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Subtitle QC</div><div class="kpi-val">SRT + VTT</div></div>
+                <div class="kpi"><div class="kpi-label">Cutdowns</div><div class="kpi-val">6s / 15s / 30s</div></div>
+                <div class="kpi"><div class="kpi-label">Metrics</div><div class="kpi-val">Prometheus</div></div>
+              </div>
+              <p style="font-size:13.5px;color:var(--text-muted);">Validasi safe-zone 9:16/16:9, auto-fix overlap subtitle, render estimator, dan ekspor paket sinkronisasi ke Overthinker Reels, AI Thumbnail, OVE, dan OverNotch.</p>
+            </div>
+
+            <div style="font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px;">
+              Static GitHub Pages Preview · Jalankan <code style="font-family:var(--mono);color:var(--accent);">npm run dev</code> secara lokal atau Docker Cloud untuk studio penuh.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities">
+      <div class="container">
+        <div class="section-head">
+          <h2>12 Phases &amp; 10 Pilars Architecture</h2>
+          <p>Setiap modul dibangun modular di atas Express 4 + Prisma 5 dan antarmuka Next.js 14 Overthinker Olive.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">Phases 1–4 · Identity</span>
+            <h3>Logo Vault &amp; Design Engine</h3>
+            <p>Penyimpanan logo SHA-256 immutable, OCR Tesseract.js, 4 arah konsep brand, kanvas Fabric.js, dan sistem warna WCAG/CMYK.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Phases 5–6 · Production</span>
+            <h3>Mockups, Packaging &amp; Batch</h3>
+            <p>Dieline kemasan SVG, spesifikasi 3D, contact sheet mockup, HTML Brand Book interaktif, dan ekspor komersial ZIP 14 folder.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Phases 7–8 · Intelligence</span>
+            <h3>Multi-Workspace &amp; AI Director</h3>
+            <p>Isolasi workspace SAAS, RBAC, Client Portal, panel multi-perspektif Creative Director, dan skrip pitch 5 menit.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Phases 9–10 · Studio</span>
+            <h3>Image Editor &amp; Brand Strategy</h3>
+            <p>Operation graph non-destruktif, riset pasar dengan provenance sumber, executive gap audit, dan ekspor matriks strategi.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Phases 11–12 · Growth &amp; Motion</span>
+            <h3>Marketing, Ads &amp; Video Studio</h3>
+            <p>Kalender sosial (.ics/CSV), landing page ter-sanitasi, timeline 5-track, render MP4/WebM (FFmpeg), dan validasi SRT/VTT.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Pilars 8–10 · Hardening</span>
+            <h3>Security, Probes &amp; Metrics</h3>
+            <p>Header CSP/HSTS, guard magic-byte &amp; SSRF, enkripsi AES-256-GCM, <code>X-Request-Id</code>, probe <code>/live</code> &amp; <code>/ready</code>, serta <code>/metrics</code> Prometheus.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editions">
+      <div class="container">
+        <div class="section-head">
+          <h2>Local Edition vs. Cloud Edition</h2>
+          <p>Satu codebase yang sama mendukung workstation tunggal maupun deployment server Docker.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kapabilitas</th>
+                <th>Local Edition (<code>APP_EDITION=LOCAL</code>)</th>
+                <th>Cloud Edition (<code>APP_EDITION=SAAS</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Autentikasi</strong></td>
+                <td>Otomatis owner lokal (<code>usr_local_owner</code>)</td>
+                <td>Session auth ketat, verifikasi email, opsional TOTP 2FA</td>
+              </tr>
+              <tr>
+                <td><strong>Isolasi &amp; RBAC</strong></td>
+                <td>Workspace default tunggal</td>
+                <td>Isolasi multi-tenant &amp; peran (Owner, Admin, Editor, Client)</td>
+              </tr>
+              <tr>
+                <td><strong>Database &amp; Storage</strong></td>
+                <td>SQLite lokal &amp; folder <code>./storage</code></td>
+                <td>SQLite persistent volume Docker &amp; Local/S3 storage</td>
+              </tr>
+              <tr>
+                <td><strong>AI Execution</strong></td>
+                <td>Heuristic, Ollama, LM Studio, ComfyUI</td>
+                <td>Hybrid Local + Cloud AI (OpenAI/Gemini) dengan consent gate</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="notice">
+          <strong>Catatan GitHub Pages:</strong> Halaman ini adalah landing page statis. Untuk menjalankan backend API, database SQLite, dan editor studio secara penuh, jalankan secara lokal lewat <code>npm run dev</code> atau deploy <code>packaging/cloud-docker/docker-compose.yml</code> ke server Docker/VPS Anda.
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <h2>Quick Start &amp; Release QA</h2>
+          <p>Jalankan langsung di macOS, Linux, atau Windows x64 (Node.js &gt;= 18.17.0).</p>
+        </div>
+        <div class="code-box">
+          <button class="copy-btn" id="copyCli" type="button">Copy</button>
+          <pre id="cliSnippet">git clone &lt;repository-url&gt;
+cd Overthinker-Image-AI
+npm install
+cp .env.example apps/api/.env
+npm run db:generate
+cd apps/api && npx prisma migrate deploy && cd ../..
+npm run dev
+
+# Verifikasi full build + Pilar 2–10 tests
+npm run qa:release</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="container">
+        <div class="section-head">
+          <h2>Overthinker Studio Ecosystem Sync</h2>
+          <p>Ekspor aset brand, palet warna, watermark SVG, dan metadata langsung dari endpoint <code>/api/v1/projects/:id/ecosystem-sync</code>.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">Target 01</span>
+            <h3>Overthinker Reels</h3>
+            <p>Sinkronisasi brand kit, palet Olive/Accent, dan watermark monokrom untuk paket produksi video vertikal 9:16.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Target 02</span>
+            <h3>AI Thumbnail Studio</h3>
+            <p>Ekspor identitas warna, tipografi headline, dan badge logo untuk rendering thumbnail YouTube 16:9.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag">Target 03 &amp; 04</span>
+            <h3>OVE &amp; OverNotch</h3>
+            <p>Integrasi profil suara (Overthinker Voice Engine) dan status proyek aktif ke desktop hub OverNotch.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>OIA – Overthinker Image AI</strong> · v1.0.0 · Overthinker Studio</div>
+      <div class="footer-links">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#editions">Editions</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#ecosystem">Ecosystem</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const html = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+    });
+
+    const tabs = document.querySelectorAll('.studio-tab');
+    const panels = document.querySelectorAll('.studio-panel');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        tabs.forEach((t) => t.classList.remove('active'));
+        panels.forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + target).classList.add('active');
+      });
+    });
+
+    document.getElementById('copyCli').addEventListener('click', async (e) => {
+      const text = document.getElementById('cliSnippet').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = 'Copied!';
+        setTimeout(() => { e.target.textContent = 'Copy'; }, 1600);
+      } catch {
+        e.target.textContent = 'Select & Ctrl+C';
+      }
+    });
+  </script>
+</body>
+</html>
