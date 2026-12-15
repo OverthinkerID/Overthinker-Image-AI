@@ -2,13 +2,17 @@ name: OIA CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, chore/*]
   pull_request:
     branches: [main]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./dev.db"
+      APP_EDITION: "LOCAL"
+      STORAGE_ROOT: "./storage"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,5 +21,5 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run db:generate
-      - run: npm run build
+      - run: npx --workspace=apps/api prisma migrate deploy
       - run: npm run qa:release

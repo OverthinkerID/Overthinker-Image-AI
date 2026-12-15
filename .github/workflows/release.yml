@@ -25,9 +25,14 @@ jobs:
           cache: npm
 
       - name: Install & build
+        env:
+          DATABASE_URL: "file:./dev.db"
+          APP_EDITION: "LOCAL"
+          STORAGE_ROOT: "./storage"
         run: |
           npm ci
           npm run db:generate
+          npx --workspace=apps/api prisma migrate deploy
           npm run build --workspace=apps/api
           npm run test --workspace=apps/api
           npm run build --workspace=apps/web
